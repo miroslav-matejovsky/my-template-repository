@@ -1,6 +1,6 @@
 # use 'mise outdated --bump' to see outdated dependencies
-# use 'mise upgrade --minimum-release-age 0s claude-code' to upgrade the dependency immediately
 # use 'mise tasks ls' to see available tasks
+# use 'mise use -g claude-code@latest' to set the global version of claude-code
 
 [settings]
 # Required for remote git:: task_config.includes.
@@ -20,9 +20,6 @@ golangci-lint = "2.15.0"
 "go:golang.org/x/tools/cmd/deadcode" = "0.53.0"
 "go:gotest.tools/gotestsum" = "1.13.0"
 "go:github.com/fe3dback/go-arch-lint" = "1.19.2"
-gh = "latest"
-antigravity-cli = "latest"
-claude-code = "latest"
 
 [task_config]
 # Pin shared task packs to a semver tag.

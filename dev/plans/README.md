@@ -29,6 +29,7 @@ Each step must contain:
 - **Verification**: exact commands and validation activities
 - **Acceptance Criteria**: binary, objectively testable conditions
 - **Non-Goals**: what is explicitly not implemented
+- **Update Progress**: changes to the `progress.md` file reflecting completed and pending steps
 
 Step order:
 - Order steps outside-in: start at the user-facing outcome and move toward the supporting detail (UI -> API -> domain -> storage).

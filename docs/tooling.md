@@ -1,10 +1,11 @@
 # Development tooling
 
-`.mise/config.toml` declares tool versions and remote task includes from
+`.mise/config.toml` declares tool versions, remote task includes from
 [mise-tasks](https://github.com/miroslav-matejovsky/mise-tasks) (`tasks/common` and
-`tasks/go`, pinned to a semver tag). mise installs Go, Python, golangci-lint, and
-the Go command-line tools. Shared Python task scripts use only the standard library
-and work on Windows, Linux, and macOS.
+`tasks/go`, pinned to a semver tag), and project-local file tasks in `.mise/tasks`.
+mise installs Go, Python, golangci-lint, and the Go command-line tools. Shared and
+local Python task scripts use only the standard library and work on Windows, Linux,
+and macOS.
 
 ## Setup and configuration
 
@@ -15,10 +16,11 @@ and authenticated for releases.
 
 Remote `git::` task includes require `[settings] experimental = true` in
 `.mise/config.toml`. Shared task packs are pinned to a semver tag (such as
-`?ref=v0.1.0`) so mise's remote git cache stays predictable. To update shared tasks,
-bump the `?ref=` tag in `.mise/config.toml`. To override a shared task locally,
-define an inline `[tasks.<name>]` in `.mise/config.toml`, or append `".mise/tasks"`
-last in `task_config.includes` for project-local executable scripts.
+`?ref=v0.1.1`) so mise's remote git cache stays predictable. To update shared tasks,
+bump the `?ref=` tag in `.mise/config.toml`. Project-local executable scripts live
+in `.mise/tasks`, which is listed last in `task_config.includes` so local tasks can
+also override shared ones. You can also override a shared task with an inline
+`[tasks.<name>]` in `.mise/config.toml`.
 
 Tool versions are explicit in `[tools]`. Keep the Go version aligned with `go.mod`.
 Go command-line packages use mise's [go backend](https://mise.jdx.dev/dev-tools/backends/go.html).
@@ -33,7 +35,8 @@ configuration files are ignored by Git.
 ## Tasks
 
 Run tasks as `mise run <name>`. `mise run` or `mise tasks ls` lists available tasks.
-All tasks come from `mise-tasks` (`tasks/common` and `tasks/go`).
+Shared tasks come from `mise-tasks` (`tasks/common` and `tasks/go`); project-local
+tasks live in `.mise/tasks`.
 
 | Task | Behavior |
 | --- | --- |
@@ -50,7 +53,7 @@ All tasks come from `mise-tasks` (`tasks/common` and `tasks/go`).
 | `vendor` | Runs `go mod tidy` and `go mod vendor`. |
 | `deps` | Tidies modules and lists direct dependencies with available updates. |
 | `release` | Validates, tags, pushes, and publishes a Go module release. |
-| `doctor` | Template placeholder; prints a notice that no checks are performed yet. Override locally when a project needs custom checks. Not part of `all`. |
+| `doctor` | Project-local template placeholder in `.mise/tasks/doctor.py`; prints a notice that no checks are performed yet. Extend with project-specific checks. Not part of `all`. |
 | `dev` | Shows an overview of `dev/` (`plans`, `studies`, `issues`, `backlog`, `principles`). Defaults to a summarized view (`-s`/`--summary`); pass `-d`/`--detailed` to list items per category. Categories exceeding `--limit` (default `5`; `0` disables the limit) fall back to a summarized view. |
 | `gcpr` | Git close pull request. On `mirmat-wip` with a clean tree and no `mirmat-wip` branch on origin: switches to `main`, pulls, deletes and recreates `mirmat-wip` from `main`, and pushes it with upstream tracking. Stops without changes if any precondition fails. Pull requests are managed manually. |
 

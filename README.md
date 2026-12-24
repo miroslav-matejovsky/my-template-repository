@@ -6,12 +6,12 @@ Install [mise](https://mise.jdx.dev/getting-started.html), then run:
 
 ```text
 mise trust
-mise install
 mise run all
 ```
 
-Use `mise tasks ls` to list tasks, `mise run dev` to inspect the `dev/` folder,
-`mise run test` to run tests, and `mise run run` to start the example application.
+`mise run` installs missing tools automatically. Use `mise tasks ls` to list tasks,
+`mise run dev` to inspect the `dev/` folder, `mise run test` to run tests, and
+`mise run run` to start the example application.
 
 See [development tooling](docs/tooling.md) for configuration, maintenance, and
 release commands. The [documentation index](docs/README.md) lists technical guides.

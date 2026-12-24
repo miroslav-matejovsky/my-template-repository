@@ -10,9 +10,18 @@ and macOS.
 ## Setup and configuration
 
 Install [mise](https://mise.jdx.dev/getting-started.html), review `.mise/config.toml`, and run
-`mise trust` followed by `mise install`. Git must be available for repository
+`mise trust` followed by `mise run all`. `mise run` installs missing tools automatically,
+so a separate `mise install` step is not required. Git must be available for repository
 maintenance and fetching remote task includes. GitHub CLI (`gh`) must be installed
 and authenticated for releases.
+
+Avoid requiring system packages for project tools. Programs missing from the mise
+registry are often available via `conda:<name>` without sudo. If a project needs cgo,
+`zig` in `[tools]` with `CC = "zig cc"` in `[env]` can replace a system C compiler
+(not yet verified with Go in this template).
+
+When a project needs setup beyond tool installation (such as a database or generated
+code), add a `setup` task in `.mise/tasks` so humans and agents can run `mise run setup`.
 
 Remote `git::` task includes require `[settings] experimental = true` in
 `.mise/config.toml`. Shared task packs are pinned to a semver tag (such as
@@ -25,7 +34,8 @@ also override shared ones. You can also override a shared task with an inline
 Tool versions are explicit in `[tools]`. Keep the Go version aligned with `go.mod`.
 Go command-line packages use mise's [go backend](https://mise.jdx.dev/dev-tools/backends/go.html).
 golangci-lint uses its published binary. To change a tool version, edit its entry
-in `.mise/config.toml` and run `mise install`.
+in `.mise/config.toml`; the next `mise run` installs the updated version (or run
+`mise install` explicitly).
 
 For private environment variables, copy `.mise/config.local.toml.example` to
 `.mise/config.local.toml`, replace the example values, and run `mise trust` if prompted.
@@ -84,9 +94,20 @@ creates a GitHub release with generated notes. Prerelease versions are marked as
 prereleases. If publishing fails after the push, the error identifies the pushed
 tag and the GitHub command to retry after checking for an existing release.
 
+## Agent skills
+
+Language and project skills live in `.agents/skills/` (see [`.agents/README.md`](../.agents/README.md)).
+Claude Code reads `.claude/skills/`, which is committed as a relative symlink to
+`../.agents/skills`.
+
+On native Windows (outside WSL), enable Windows Developer Mode and set
+`git config --global core.symlinks true` before cloning or checking out so Git
+materializes the symlink instead of a plain text file.
+
 ## Troubleshooting
 
 If mise reports untrusted configuration, review the file it names and run
-`mise trust`. If a tool is missing, run `mise install`. Use `mise exec -- <command>`
+`mise trust`. `mise run` installs missing tools automatically; run `mise install`
+if you want to pre-install them explicitly. Use `mise exec -- <command>`
 to run a tool with the project's versions without activating mise in your shell.
 For failed Go tests, inspect the log path printed by `mise run test`.

@@ -1,20 +1,53 @@
 # Template Repository
 
-Starter repository for Go applications with shared development checks and tooling.
+Multi-language starter repository with shared development checks, agent skills, and
+project-local `mise` tooling.
 
-Install [mise](https://mise.jdx.dev/getting-started.html), then run:
+Supported stacks live in [`stacks/`](stacks/README.md):
 
-```text
-mise trust
-mise run all
-```
+- `go`: Go toolchain, linters, architecture checks, tests, and skill.
+- `elixir`: Erlang/Elixir toolchain, formatting, strict compilation, tests, and skill.
+- `phoenix`: Phoenix LiveView/Ecto overlay on top of `elixir`.
+- `astro`: Node, pnpm, Biome, Astro type checks, Vitest, build, and skill.
+
+## Getting Started
+
+1. Install [mise](https://mise.jdx.dev/getting-started.html).
+2. Copy the stack you need from `stacks/` into the repository root:
+
+   ```sh
+   cp -a stacks/go/. .
+   ```
+
+   For Elixir with Phoenix, copy `elixir` first and `phoenix` second:
+
+   ```sh
+   cp -a stacks/elixir/. .
+   cp -a stacks/phoenix/. .
+   ```
+
+3. Remove template-only files:
+
+   ```sh
+   rm -rf stacks .mise/conf.d/template.toml .mise/template
+   ```
+
+4. Optionally replace `.claude/settings.json` with `.claude/settings.<lang>.json` to
+   enable the language LSP in Claude Code, update `.agents/README.md`, and adjust
+   `.vscode/settings.json` as needed.
+5. Trust the configuration and run checks once your project files exist:
+
+   ```text
+   mise trust
+   mise run all
+   ```
 
 `mise run` installs missing tools automatically. Use `mise tasks ls` to list tasks,
-`mise run dev` to inspect the `dev/` folder, `mise run test` to run tests, and
-`mise run run` to start the example application.
+`mise run dev` to inspect the `dev/` folder, and `mise run test` to run tests.
 
-See [development tooling](docs/tooling.md) for configuration, maintenance, and
-release commands. The [documentation index](docs/README.md) lists technical guides.
+See [stacks guide](stacks/README.md) for Windows PowerShell commands and stack details.
+See [development tooling](docs/tooling.md) for configuration, maintenance, and release
+commands. The [documentation index](docs/README.md) lists technical guides.
 
 ## How to use the dev folder for agentic development
 

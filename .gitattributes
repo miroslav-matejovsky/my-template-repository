@@ -51,6 +51,27 @@ dist/**         linguist-generated
 build/**        linguist-generated
 
 # -------------------------------------------------------------------
+# Astro
+# -------------------------------------------------------------------
+
+*.astro text eol=lf linguist-language=Astro
+.astro/** linguist-generated
+
+# -------------------------------------------------------------------
+# Elixir / Phoenix
+# -------------------------------------------------------------------
+
+*.ex   text eol=lf linguist-language=Elixir
+*.exs  text eol=lf linguist-language=Elixir
+*.heex text eol=lf
+*.eex  text eol=lf
+*.leex text eol=lf
+mix.lock text eol=lf
+
+_build/** linguist-generated
+deps/**   linguist-vendored
+
+# -------------------------------------------------------------------
 # Rust
 # -------------------------------------------------------------------
 

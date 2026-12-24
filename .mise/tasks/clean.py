@@ -34,7 +34,16 @@ def clean(root: Path) -> None:
     for directory, folders, files in os.walk(root, onerror=fail):
         folders[:] = [
             name for name in folders
-            if name not in {".git", ".venv", "vendor"}
+            if name not in {
+                ".git",
+                ".venv",
+                "vendor",
+                "node_modules",
+                "_build",
+                "deps",
+                "target",
+                ".astro",
+            }
             and not (Path(directory) / name).is_symlink()
             and not (Path(directory) / name).is_junction()
         ]

@@ -1,0 +1,47 @@
+# Astro stack configuration.
+# use 'mise outdated --bump' to see outdated dependencies
+
+# Explicit development tool versions.
+[tools]
+node = "24.24.0"
+pnpm = "12.30.1"
+biome = "2.6.11"
+
+[tasks.setup]
+description = "Install Node dependencies with pnpm"
+run = "pnpm install"
+
+[tasks.fmt]
+description = "Format source files with Biome"
+run = "biome format --write ."
+
+[tasks.lint]
+description = "Lint and check formatting with Biome"
+run = "biome check ."
+
+[tasks.check]
+description = "Run Astro and TypeScript type checks"
+run = "pnpm exec astro check"
+
+[tasks.build]
+description = "Build the Astro production output"
+run = "pnpm exec astro build"
+
+[tasks.run]
+description = "Start the Astro development server"
+run = "pnpm exec astro dev"
+
+[tasks.deps]
+description = "List outdated npm dependencies"
+run = "pnpm outdated"
+
+[tasks.all]
+description = "Run all checks, tests, and build before considering work complete"
+run = [
+  { task = "clean" },
+  { task = "fmt" },
+  { task = "lint" },
+  { task = "check" },
+  { task = "test" },
+  { task = "build" },
+]

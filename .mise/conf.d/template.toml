@@ -1,0 +1,18 @@
+# Template-repository maintenance tasks.
+# Remove this file and .mise/template/ after copying a stack into a new project.
+
+[tasks.template-check]
+description = "Validate template configs, tasks, skills, and unit tests"
+run = "python .mise/template/check.py"
+
+[tasks.outdated-stacks]
+description = "Check or bump outdated tools across stacks/ (pass --bump to update)"
+raw = true
+run = "python .mise/template/outdated_stacks.py"
+
+[tasks.all]
+description = "Run all template checks before considering work complete"
+run = [
+  { task = "clean" },
+  { task = "template-check" },
+]

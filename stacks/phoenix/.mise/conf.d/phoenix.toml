@@ -1,0 +1,14 @@
+# Phoenix framework overlay on top of stacks/elixir/.
+# Loads after .mise/conf.d/elixir.toml alphabetically.
+
+[tasks.setup]
+description = "Install deps, set up Ecto database, and build assets"
+run = "mix setup"
+
+[tasks.run]
+description = "Start the Phoenix server for development"
+run = "mix phx.server"
+
+[tasks.db-reset]
+description = "Drop, recreate, migrate, and seed the Ecto database"
+run = "mix ecto.reset"

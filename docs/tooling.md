@@ -1,19 +1,16 @@
 # Development tooling
 
-`.mise/config.toml` declares tool versions, remote task includes from
-[mise-tasks](https://github.com/miroslav-matejovsky/mise-tasks) (`tasks/common` and
-`tasks/go`, pinned to a semver tag), and project-local file tasks in `.mise/tasks`.
-mise installs Go, Python, golangci-lint, and the Go command-line tools. Shared and
-local Python task scripts use only the standard library and work on Windows, Linux,
-and macOS.
+`.mise/config.toml` declares tool versions and inline tasks. Executable Python
+file tasks live in `.mise/tasks` and are discovered automatically by mise.
+mise installs Go, Python, golangci-lint, and the Go command-line tools. Python
+task scripts use only the standard library and work on Windows, Linux, and macOS.
 
 ## Setup and configuration
 
 Install [mise](https://mise.jdx.dev/getting-started.html), review `.mise/config.toml`, and run
 `mise trust` followed by `mise run all`. `mise run` installs missing tools automatically,
 so a separate `mise install` step is not required. Git must be available for repository
-maintenance and fetching remote task includes. GitHub CLI (`gh`) must be installed
-and authenticated for releases.
+maintenance. GitHub CLI (`gh`) must be installed and authenticated for releases.
 
 Avoid requiring system packages for project tools. Programs missing from the mise
 registry are often available via `conda:<name>` without sudo. If a project needs cgo,
@@ -23,13 +20,10 @@ registry are often available via `conda:<name>` without sudo. If a project needs
 When a project needs setup beyond tool installation (such as a database or generated
 code), add a `setup` task in `.mise/tasks` so humans and agents can run `mise run setup`.
 
-Remote `git::` task includes require `[settings] experimental = true` in
-`.mise/config.toml`. Shared task packs are pinned to a semver tag (such as
-`?ref=v0.1.1`) so mise's remote git cache stays predictable. To update shared tasks,
-bump the `?ref=` tag in `.mise/config.toml`. Project-local executable scripts live
-in `.mise/tasks`, which is listed last in `task_config.includes` so local tasks can
-also override shared ones. You can also override a shared task with an inline
-`[tasks.<name>]` in `.mise/config.toml`.
+All tasks are local to this repository with no external task repository dependency.
+Python file tasks live in `.mise/tasks` with `#!/usr/bin/env python` shebangs, LF line
+endings, and executable permissions in Git (`git add --chmod=+x -- .mise/tasks/<name>.py`).
+Inline tasks are defined as `[tasks.<name>]` in `.mise/config.toml`.
 
 Tool versions are explicit in `[tools]`. Keep the Go version aligned with `go.mod`.
 Go command-line packages use mise's [go backend](https://mise.jdx.dev/dev-tools/backends/go.html).
@@ -45,8 +39,8 @@ configuration files are ignored by Git.
 ## Tasks
 
 Run tasks as `mise run <name>`. `mise run` or `mise tasks ls` lists available tasks.
-Shared tasks come from `mise-tasks` (`tasks/common` and `tasks/go`); project-local
-tasks live in `.mise/tasks`.
+Tasks are defined inline in `.mise/config.toml` or as executable Python scripts in
+`.mise/tasks`.
 
 | Task | Behavior |
 | --- | --- |

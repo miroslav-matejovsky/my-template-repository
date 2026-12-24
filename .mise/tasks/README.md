@@ -7,6 +7,9 @@ mise automatically discovers executable scripts in this folder:
 - `doctor.py`: template placeholder for project-specific environment checks.
 - `gcpr.py`: after a merged pull request, recreate `mirmat-wip` from latest `main`.
 - `release.py`: validate clean `main`, push an annotated semver tag, and publish a GitHub release.
+- `update-template.py`: replace local `dev/` READMEs (excluding `dev/principles/`) and
+  locally existing template skills from the template repository's `main` branch.
+  `.mise/config.toml` also defines `update-dev` and `update-skills` shortcuts.
 
 Language-specific file tasks (such as `test.py` or Go's `deadcode.py`) live in
 `stacks/<name>/.mise/tasks/` and are copied here when setting up a project from a stack.

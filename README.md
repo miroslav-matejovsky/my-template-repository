@@ -43,7 +43,9 @@ Supported stacks live in [`stacks/`](stacks/README.md):
    ```
 
 `mise run` installs missing tools automatically. Use `mise tasks ls` to list tasks,
-`mise run dev` to inspect the `dev/` folder, and `mise run test` to run tests.
+`mise run dev` to inspect the `dev/` folder, `mise run update-template` (or `update-dev`
+/ `update-skills`) in derived projects to pull the latest `dev/` READMEs and existing
+template skills from `main`, and `mise run test` to run tests.
 
 See [stacks guide](stacks/README.md) for Windows PowerShell commands and stack details.
 See [development tooling](docs/tooling.md) for configuration, maintenance, and release

@@ -7,3 +7,4 @@ the structured backlog of lower-priority follow-ups lives in `dev/backlog/` (sta
 and architecture and other technical documentation live in `docs/`.
 
 - Verify live `mise install` and `mise run all` on copied `elixir` + `phoenix` and `astro` stacks against real starter projects.
+- Verify live `mise run update-template` (`update-dev`, `update-skills`, `--dry-run`) in a real derived project on Linux and Windows after merging to `main`.

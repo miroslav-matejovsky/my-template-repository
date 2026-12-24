@@ -32,6 +32,18 @@ the Active Skills table below after copying a stack into your project.
 - Point agents to local lookup commands (such as `go doc`, `IEx.Helpers.h`, or local `node_modules` types) instead of copying upstream reference documentation.
 - Update the Active Skills table above when adding or removing a skill.
 
+## Updating Template Skills
+
+In a derived project, run `mise run update-skills` (or `mise run update-template`) to
+replace locally existing template skills in `.agents/skills/` with the latest files from
+the template repository's `main` branch:
+
+- Only skills already present in `.agents/skills/<name>/` that match a template skill are
+  replaced. New skills are never auto-installed, and project-specific skills are preserved.
+- Local edits made directly to a template skill are overwritten. Put project-specific
+  rules in a separate project skill, upstream general improvements to the template repo,
+  and review changes with `git diff`.
+
 ## Tool Discovery
 
 Codex, GitHub Copilot, and Antigravity read `.agents/skills/`.

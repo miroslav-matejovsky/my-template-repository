@@ -152,6 +152,7 @@ def _check_skills(root: Path, errors: list[str]) -> None:
         if base.exists():
             skill_files.extend(sorted(base.rglob("SKILL.md")))
 
+    seen_names: dict[str, str] = {}
     for skill_file in skill_files:
         rel = _rel(skill_file, root)
         meta = _parse_frontmatter(skill_file.read_text(encoding="utf-8"))
@@ -163,6 +164,12 @@ def _check_skills(root: Path, errors: list[str]) -> None:
             errors.append(
                 f"{rel}: frontmatter name '{name}' does not match folder '{skill_file.parent.name}'"
             )
+        elif name in seen_names:
+            errors.append(
+                f"{rel}: duplicate skill name '{name}' (already defined at {seen_names[name]})"
+            )
+        else:
+            seen_names[name] = rel
         if not description:
             errors.append(f"{rel}: missing frontmatter 'description'")
 

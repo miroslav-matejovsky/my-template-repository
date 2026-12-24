@@ -54,6 +54,9 @@ Run tasks as `mise run <name>`. `mise run` or `mise tasks ls` lists available ta
 | `dev` | Shows an overview of `dev/` (`plans`, `studies`, `issues`, `backlog`, `principles`). Defaults to a summarized view (`-s`/`--summary`); pass `-d`/`--detailed` to list items per category. Categories exceeding `--limit` (default `5`; `0` disables the limit) fall back to a summarized view. |
 | `gcpr` | Git close pull request. On `mirmat-wip` with a clean tree and no `mirmat-wip` branch on origin: switches to `main`, pulls, deletes and recreates `mirmat-wip` from `main`, and pushes it with upstream tracking. Stops without changes if any precondition fails. Pull requests are managed manually. |
 | `release` | Validates, tags, pushes, and publishes a semantic version GitHub release. |
+| `update-template` | Replaces local `dev/` READMEs (excluding `dev/principles/`) and locally existing template skills from the template repository's `main` branch. Supports `all` (default), `dev`, or `skills`, plus `--dry-run`, `--force`, `--repo`, and `--branch`. |
+| `update-dev` | Shortcut for `update-template dev`; replaces `dev/README.md` and `dev/<folder>/README.md` except `dev/principles/`. |
+| `update-skills` | Shortcut for `update-template skills`; replaces locally existing `.agents/skills/<name>/` directories matching template skills without installing new ones. |
 
 ## Template maintenance tasks
 
@@ -84,6 +87,32 @@ tasks), and writes timestamped UTF-8 test logs to `.test-results/unit-<timestamp
 - `.claude/settings.json` stays generic (`ENABLE_LSP_TOOL=1`). Each language stack
   provides `.claude/settings.<language>.json` with its LSP plugin configuration; copy it
   over `.claude/settings.json` when activating that language.
+
+## Template updates
+
+Derived projects can pull the latest `dev/` conventions and template skills from the
+template repository's `main` branch without versioning:
+
+```text
+mise run update-template
+mise run update-dev --dry-run
+mise run update-skills
+```
+
+- `TEMPLATE_REPO` and `TEMPLATE_BRANCH` defaults are configured under `[env]` in
+  `.mise/config.toml`. Override them per machine in `.mise/config.local.toml` (for
+  example to switch HTTPS/SSH or point to a fork) or per run with `--repo` and `--branch`.
+- `update-dev` replaces `dev/README.md` and `dev/<folder>/README.md` for every subfolder
+  under `dev/` except `dev/principles/`, which stays out of sync. Project plans, studies,
+  issues, and backlog items are untouched. Dynamic tables in `dev/backlog/README.md` and
+  `dev/issues/README.md` are overwritten directly; restore project-specific entries via
+  `git diff`.
+- `update-skills` replaces only locally existing `.agents/skills/<name>/` directories
+  that match a skill in the template repository (root `.agents/skills/` or
+  `stacks/*/.agents/skills/`). It never auto-installs new skills and leaves
+  project-specific skills untouched.
+- Tasks refuse to run inside the template repository itself and require clean Git state
+  in target paths unless `--force` is passed.
 
 ## Releases
 

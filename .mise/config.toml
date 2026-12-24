@@ -10,6 +10,22 @@
 [tools]
 python = "3.15.3"
 
+[env]
+# Upstream template repository and branch used by update-* tasks.
+# Override locally in .mise/config.local.toml (for example to use SSH or a fork).
+TEMPLATE_REPO = "https://github.com/miroslav-matejovsky/template-repository.git"
+TEMPLATE_BRANCH = "main"
+
 [tasks.default]
 description = "Show available tasks"
 run = "mise tasks ls"
+
+[tasks.update-dev]
+description = "Replace dev/ READMEs (excluding principles) from template main"
+raw = true
+run = "python .mise/tasks/update-template.py dev"
+
+[tasks.update-skills]
+description = "Replace local template skills in .agents/skills/ from template main"
+raw = true
+run = "python .mise/tasks/update-template.py skills"

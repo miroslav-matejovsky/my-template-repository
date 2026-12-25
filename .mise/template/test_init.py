@@ -2,7 +2,6 @@
 
 import contextlib
 import io
-import json
 import os
 from pathlib import Path
 import re
@@ -87,10 +86,8 @@ class ProjectTest(unittest.TestCase):
                 with self.subTest(stack=stack, file=path):
                     if path.endswith(".toml"):
                         tomllib.loads((root / path).read_text(encoding="utf-8"))
-                    elif path == ".vscode/settings.json":
-                        check.parse_jsonc((root / path).read_text(encoding="utf-8"))
-                    elif path.endswith(".json"):
-                        json.loads((root / path).read_text(encoding="utf-8"))
+                    elif path.endswith((".json", ".jsonc")):
+                        check.read_json(root / path)
 
     @unittest.skipIf(sys.platform == "win32", "permissions and links are POSIX-only")
     def test_tasks_are_executable_and_skills_are_linked(self) -> None:
@@ -151,6 +148,25 @@ class ProjectTest(unittest.TestCase):
         committed = ["rel/overlays/bin/server", "rel/overlays/bin/migrate.bat", "lib/app/doc/x.ex", "priv/static/robots.txt"]
         ignored = git_fixture.git(self.projects["phoenix"], "check-ignore", *generated, *committed).split()
         self.assertEqual(ignored, generated)
+
+    def test_astro_versions_agree(self) -> None:
+        """`outdated-stacks --bump` raises only the versions in the mise file."""
+        root = self.projects["astro"]
+        tools = tomllib.loads((root / ".mise/conf.d/astro.toml").read_text(encoding="utf-8"))["tools"]
+        packages = check.read_json(root / "package.json")["devDependencies"]
+        schema = check.read_json(root / "biome.jsonc")["$schema"]
+        self.assertEqual(schema, f"https://biomejs.dev/schemas/{tools['biome']}/schema.json")
+        self.assertEqual(packages["@types/node"].lstrip("^").split(".")[0], tools["node"].split(".")[0])
+
+    def test_astro_formatter_leaves_shared_files_alone(self) -> None:
+        """Biome formats JSON and Markdown too. It must not change files that updates replace."""
+        includes = check.read_json(self.projects["astro"] / "biome.jsonc")["files"]["includes"]
+        self.assertEqual(includes, ["**", "!.*", "!**/*.md"])
+        formatted = (".css", ".html", ".js", ".json", ".jsonc", ".ts", ".yaml", ".yml")
+        for name in (manifest.SHARED, manifest.COMMON):
+            for path in DEFAULTS[name].files:
+                with self.subTest(path):
+                    self.assertTrue(path.startswith(".") or not path.endswith(formatted))
 
     def test_ignore_rules_fit_the_stack(self) -> None:
         rules = {

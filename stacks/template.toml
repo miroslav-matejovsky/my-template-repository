@@ -81,12 +81,19 @@ keep = [
 [astro]
 update = [
   ".agents/skills/astro/SKILL.md",
+  ".agents/skills/typescript/SKILL.md",
   ".mise/conf.d/astro.toml",
   ".mise/tasks/test.py",
-  "biome.json",
+  "biome.jsonc",
 ]
 keep = [
   ".claude/settings.json",
   ".gitattributes",
   ".gitignore",
+  "astro.config.ts",
+  "package.json",
+  "src/pages/index.astro",
+  "test/index.test.ts",
+  "tsconfig.json",
+  "vitest.config.ts",
 ]

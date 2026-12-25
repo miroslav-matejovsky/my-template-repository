@@ -5,3 +5,5 @@
   maintenance.
 - [Phoenix setup](phoenix.md): how to create a Phoenix application in a new project, and where
   the Phoenix skills come from.
+- [Astro setup](astro.md): what a new Astro project contains, the next steps, and where the Astro
+  and TypeScript skills come from.

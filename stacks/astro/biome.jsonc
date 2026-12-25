@@ -1,0 +1,33 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  // Skip everything that .gitignore lists, such as dist/ and node_modules/.
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    // Only code and data. Folders that start with a dot belong to tools, and the formatter
+    // changes the meaning of some Markdown, such as `*` in the header of a skill.
+    "includes": ["**", "!.*", "!**/*.md"]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "html": {
+    // Without it, Biome reports code as unused that only the markup of an .astro file uses.
+    "experimentalFullSupportEnabled": true
+  },
+  "linter": {
+    "domains": {
+      "astro": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "correctness": {
+        // Node cannot resolve "./name" when it runs a script, only "./name.ts".
+        "useImportExtensions": "error"
+      }
+    }
+  }
+}

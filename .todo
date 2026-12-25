@@ -8,3 +8,5 @@ and architecture and other technical documentation live in `docs/`.
 
 - Verify [Phoenix setup](docs/phoenix.md) with PostgreSQL and a running server (`mise run run`). So far tested only with
   SQLite and automated tests.
+- Verify the start page of the [Astro setup](docs/astro.md) in a browser with `mise run run`. So far tested only with the
+  build and automated tests.

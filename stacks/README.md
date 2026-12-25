@@ -16,7 +16,7 @@ Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a sk
 | --- | --- | --- |
 | `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
 | `phoenix` | `setup`, `tidy`, `compile`, `audit`, `run`, `db-reset` | Skills `elixir`, `ecto`, and `liveview`, Claude Code settings |
-| `astro` | `setup`, `check`, `build`, `run` | `biome.json`, Claude Code settings |
+| `astro` | `setup`, `check`, `build`, `run` | Skill `typescript`, `biome.jsonc`, starter files (`package.json`, `tsconfig.json`, `astro.config.ts`, `vitest.config.ts`, start page with test), Claude Code settings |
 
 [`template.toml`](template.toml) lists all files and says which of them later updates replace.
 
@@ -41,3 +41,5 @@ Check or raise the pinned versions of all stacks:
 mise run outdated-stacks
 mise run outdated-stacks --bump
 ```
+
+For `astro`, the tests then report which versions in `biome.jsonc` and `package.json` must follow.

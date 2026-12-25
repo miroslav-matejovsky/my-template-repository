@@ -147,6 +147,18 @@ class ValidateRepoTest(unittest.TestCase):
             errors = check.validate_repo(root)
             self.assertTrue(any("go.toml" in err for err in errors))
 
+    def test_allows_json_comments_only_where_tools_accept_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._build_valid_repo(root)
+            for name in ("tsconfig.json", "biome.jsonc", "package.json"):
+                (root / "stacks" / "go" / name).write_text('{\n  // reason\n  "a": 1\n}\n', encoding="utf-8")
+            (root / "stacks" / "go" / "broken.jsonc").write_text("{\n", encoding="utf-8")
+            errors = [error for error in check.validate_repo(root) if "invalid JSON" in error]
+            self.assertEqual(len(errors), 2, errors)
+            self.assertIn("stacks/go/broken.jsonc", errors[0])
+            self.assertIn("stacks/go/package.json", errors[1])
+
     def test_detects_skill_name_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

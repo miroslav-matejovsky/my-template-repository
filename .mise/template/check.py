@@ -65,6 +65,14 @@ def parse_jsonc(text: str) -> object:
     return json.loads("".join(result))
 
 
+def read_json(path: Path) -> object:
+    """Parse a JSON file. Comments are allowed only where the tool that reads the file accepts them."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".jsonc" or path.name == "tsconfig.json" or path.parent.name == ".vscode":
+        return parse_jsonc(text)
+    return json.loads(text)
+
+
 def _parse_frontmatter(text: str) -> dict[str, str]:
     lines = text.lstrip("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
@@ -125,26 +133,19 @@ def _check_toml_files(root: Path, errors: list[str]) -> None:
 
 
 def _check_json_files(root: Path, errors: list[str]) -> None:
-    json_paths: list[tuple[Path, bool]] = []
+    json_paths: list[Path] = []
     vscode_settings = root / ".vscode" / "settings.json"
     if vscode_settings.is_file():
-        json_paths.append((vscode_settings, True))
+        json_paths.append(vscode_settings)
     for base in (root / ".claude", root / "stacks"):
-        if not base.exists():
-            continue
-        for json_file in sorted(base.rglob("*.json")):
-            json_paths.append((json_file, False))
+        if base.exists():
+            json_paths.extend(sorted([*base.rglob("*.json"), *base.rglob("*.jsonc")]))
 
-    for path, allow_comments in json_paths:
-        rel = _rel(path, root)
+    for path in json_paths:
         try:
-            content = path.read_text(encoding="utf-8")
-            if allow_comments:
-                parse_jsonc(content)
-            else:
-                json.loads(content)
+            read_json(path)
         except (OSError, json.JSONDecodeError) as error:
-            errors.append(f"{rel}: invalid JSON: {error}")
+            errors.append(f"{_rel(path, root)}: invalid JSON: {error}")
 
 
 def _check_skills(root: Path, errors: list[str]) -> None:

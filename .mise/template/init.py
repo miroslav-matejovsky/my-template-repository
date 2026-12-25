@@ -39,7 +39,7 @@ NEXT_STEPS = f"""\
 Next steps:
   1. Review {PROJECT_PATH}. It lists what template updates replace.
   2. Adjust docs/principles/ to the project.
-  3. Create the application, then run 'mise run all'.
+  3. Create or adapt the application, then run 'mise run all'.
   4. Review and commit the changes."""
 
 

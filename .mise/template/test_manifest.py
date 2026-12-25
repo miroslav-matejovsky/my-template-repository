@@ -20,13 +20,11 @@ class LoadManifestTest(unittest.TestCase):
     def test_loads_sections_in_file_order(self) -> None:
         sections = self._load(
             '[shared]\nupdate = ["AGENTS.md"]\nkeep = ["LICENSE"]\n'
-            '[phoenix]\nrequires = ["elixir"]\nupdate = []\nkeep = []\n'
+            '[phoenix]\nupdate = []\nkeep = []\n'
         )
         self.assertEqual(list(sections), ["shared", "phoenix"])
         self.assertEqual(sections["shared"].update, ("AGENTS.md",))
         self.assertEqual(sections["shared"].keep, ("LICENSE",))
-        self.assertEqual(sections["shared"].requires, ())
-        self.assertEqual(sections["phoenix"].requires, ("elixir",))
 
     def test_rejects_invalid_content(self) -> None:
         cases = {
@@ -74,18 +72,18 @@ class ResolveSectionsTest(unittest.TestCase):
     SECTIONS = {
         "shared": EMPTY,
         "common": EMPTY,
-        "elixir": EMPTY,
-        "phoenix": manifest.Section(update=(), keep=(), requires=("elixir",)),
+        "go": EMPTY,
+        "phoenix": EMPTY,
     }
 
-    def test_required_stack_comes_first_and_only_once(self) -> None:
-        expected = ["shared", "common", "elixir", "phoenix"]
+    def test_stack_follows_shared_and_common_only_once(self) -> None:
+        expected = ["shared", "common", "phoenix"]
         self.assertEqual(manifest.resolve_sections(self.SECTIONS, ["phoenix"]), expected)
-        self.assertEqual(manifest.resolve_sections(self.SECTIONS, ["elixir", "phoenix"]), expected)
+        self.assertEqual(manifest.resolve_sections(self.SECTIONS, ["phoenix", "phoenix"]), expected)
 
     def test_rejects_missing_and_unknown_stacks(self) -> None:
         for stacks in ([], ["rust"], ["shared"], ["common"]):
-            with self.subTest(stacks), self.assertRaisesRegex(manifest.ManifestError, "elixir, phoenix"):
+            with self.subTest(stacks), self.assertRaisesRegex(manifest.ManifestError, "go, phoenix"):
                 manifest.resolve_sections(self.SECTIONS, stacks)
 
 
@@ -95,12 +93,11 @@ class FormatManifestTest(unittest.TestCase):
     def test_output_is_sorted_and_loads_again(self) -> None:
         sections = {
             "shared": manifest.Section(update=("b", "a"), keep=()),
-            "phoenix": manifest.Section(update=(), keep=('odd "name"',), requires=("elixir",)),
+            "phoenix": manifest.Section(update=(), keep=('odd "name"',)),
         }
         text = manifest.format_manifest(sections)
         self.assertTrue(text.startswith("# Files this project got from the template.\n"))
         self.assertIn('[shared]\nupdate = [\n  "a",\n  "b",\n]\nkeep = []\n', text)
-        self.assertNotIn("requires", text)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "template.toml"
             path.write_text(text, encoding="utf-8")
@@ -134,9 +131,6 @@ class CheckManifestTest(unittest.TestCase):
             "missing stack file": (shared + '[go]\nupdate = ["a.txt", "b.txt"]\nkeep = []\n', "stacks/go/b.txt"),
             "missing shared file": ('[shared]\nupdate = ["CLAUDE.md"]\nkeep = []\n' + go, "CLAUDE.md"),
             "no shared section": (go, "[shared]"),
-            "unknown requirement": (
-                shared + '[go]\nrequires = ["elixir"]\nupdate = ["a.txt"]\nkeep = []\n', "elixir",
-            ),
             "invalid list": ("[shared]\n", "update"),
         }
         for name, (text, expected) in cases.items():

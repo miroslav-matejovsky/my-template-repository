@@ -11,7 +11,6 @@ Each section names its files by the path they have in a project:
 - [<name>]: files in stacks/<name>/.
 - update: replaced by `mise run update-template`.
 - keep: copied once by `mise run init`, then owned by the project.
-- requires: stacks that must come first. Only in stacks/template.toml.
 """
 
 from dataclasses import dataclass
@@ -47,7 +46,6 @@ class Section:
 
     update: tuple[str, ...]
     keep: tuple[str, ...]
-    requires: tuple[str, ...] = ()
 
     @property
     def files(self) -> tuple[str, ...]:
@@ -83,7 +81,7 @@ def _check_path(source: str, path: str) -> None:
 def _parse_section(source: str, values: object) -> Section:
     if not isinstance(values, dict):
         raise ManifestError(f"{source}: expected a section with 'update' and 'keep'")
-    unknown = sorted(set(values) - {"update", "keep", "requires"})
+    unknown = sorted(set(values) - {"update", "keep"})
     if unknown:
         raise ManifestError(f"{source}: unknown key '{unknown[0]}'")
     for key in ("update", "keep"):
@@ -92,7 +90,6 @@ def _parse_section(source: str, values: object) -> Section:
     section = Section(
         update=_string_list(source, values, "update"),
         keep=_string_list(source, values, "keep"),
-        requires=_string_list(source, {"requires": [], **values}, "requires"),
     )
     seen: set[str] = set()
     for path in section.files:
@@ -124,7 +121,7 @@ def source_path(template_root: Path, section: str, relative: str) -> Path:
 
 
 def resolve_sections(manifest: Mapping[str, Section], stacks: Sequence[str]) -> list[str]:
-    """Return the sections of a project: shared, common, and each stack after its requirements."""
+    """Return the sections of a project: shared, common, and each stack once."""
     available = [name for name in manifest if name not in (SHARED, COMMON)]
     if not stacks:
         raise ManifestError(f"name a stack: {', '.join(available)}")
@@ -132,14 +129,13 @@ def resolve_sections(manifest: Mapping[str, Section], stacks: Sequence[str]) -> 
     for stack in stacks:
         if stack not in available:
             raise ManifestError(f"unknown stack '{stack}', expected one of: {', '.join(available)}")
-        for name in (*manifest[stack].requires, stack):
-            if name not in resolved:
-                resolved.append(name)
+        if stack not in resolved:
+            resolved.append(stack)
     return resolved
 
 
 def format_manifest(sections: Mapping[str, Section]) -> str:
-    """Return the text of a project's file list. Paths are sorted, 'requires' is left out."""
+    """Return the text of a project's file list. Paths are sorted."""
     lines = [PROJECT_HEADER]
     for name, section in sections.items():
         lines.append(f"[{name}]")
@@ -171,9 +167,6 @@ def check_manifest(root: Path) -> list[str]:
         if name != SHARED and name not in folders:
             errors.append(f"{DEFAULTS_PATH}: section [{name}] has no folder in stacks/")
             continue
-        for required in section.requires:
-            if required not in sections:
-                errors.append(f"{DEFAULTS_PATH} [{name}]: requires unknown stack '{required}'")
         prefix = "" if name == SHARED else f"{STACKS_DIR}/{name}/"
         listed = {prefix + path for path in section.files}
         for path in sorted(listed - files):

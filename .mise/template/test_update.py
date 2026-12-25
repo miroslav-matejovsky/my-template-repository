@@ -143,7 +143,7 @@ class UpdateTest(unittest.TestCase):
             '  "docs/principles/README.md",\n', '  "docs/principles/README.md",\n  "docs/principles/new.md",\n',
         )
         self._write(self.template, "work/studies/internal/README.md", "# Internal\n")
-        self._append(self.template, "stacks/elixir/.mise/conf.d/elixir.toml", "# new\n")
+        self._append(self.template, "stacks/phoenix/.mise/conf.d/phoenix.toml", "# new\n")
         self.assertEqual(self._update(), {})
         self.assertEqual(list_files(self.project), before)
 
@@ -160,12 +160,12 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(git_fixture.git(self.project, "status", "--porcelain"), "")
 
     def test_empty_section_adds_a_stack(self) -> None:
-        self._create_project("elixir")
-        self._append(self.project, manifest.PROJECT_PATH, "\n[phoenix]\nupdate = []\nkeep = []\n")
-        self.assertEqual(
-            self._update(),
-            {".agents/skills/phoenix/SKILL.md": "added", ".mise/conf.d/phoenix.toml": "added"},
-        )
+        self._create_project()
+        self._write(self.template, "stacks/extra/extra.txt", "extra\n")
+        self._append(self.template, manifest.DEFAULTS_PATH, '\n[extra]\nupdate = ["extra.txt"]\nkeep = []\n')
+        self._append(self.project, manifest.PROJECT_PATH, "\n[extra]\nupdate = []\nkeep = []\n")
+        self.assertEqual(self._update(), {"extra.txt": "added"})
+        self.assertEqual(self._read("extra.txt"), "extra\n")
 
     @unittest.skipIf(sys.platform == "win32", "permissions are POSIX-only")
     def test_restores_the_executable_bit(self) -> None:

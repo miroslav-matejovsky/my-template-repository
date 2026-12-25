@@ -63,25 +63,18 @@ keep = [
   ".go-arch-lint.yml",
 ]
 
-[elixir]
+[phoenix]
 update = [
+  ".agents/skills/ecto/SKILL.md",
   ".agents/skills/elixir/SKILL.md",
-  ".mise/conf.d/elixir.toml",
+  ".agents/skills/liveview/SKILL.md",
+  ".agents/skills/phoenix/SKILL.md",
+  ".mise/conf.d/phoenix.toml",
   ".mise/tasks/test.py",
 ]
 keep = [
   ".claude/settings.json",
   ".gitattributes",
-  ".gitignore",
-]
-
-[phoenix]
-requires = ["elixir"]
-update = [
-  ".agents/skills/phoenix/SKILL.md",
-  ".mise/conf.d/phoenix.toml",
-]
-keep = [
   ".gitignore",
 ]
 

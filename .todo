@@ -5,3 +5,6 @@ Do not use this file for tracking progress or track finished work. If work is fi
 Keep this file short; active implementation plans live in `work/plans/`,
 the structured backlog of lower-priority follow-ups lives in `work/backlog/` (start at `work/backlog/README.md`),
 and architecture and other technical documentation live in `docs/`.
+
+- Verify [Phoenix setup](docs/phoenix.md) with PostgreSQL and a running server (`mise run run`). So far tested only with
+  SQLite and automated tests.

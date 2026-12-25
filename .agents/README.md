@@ -11,7 +11,7 @@ each `SKILL.md` says when to use it.
 - Write `description` with concrete triggers (file extensions, tools, failure modes) so agents know when to open the skill.
 - Keep rules concise, actionable, and scoped to the skill's domain.
 - Do not duplicate rules from `AGENTS.md`. Skills add to `AGENTS.md`; if they disagree, `AGENTS.md` wins.
-- Point agents to local lookup commands (such as `go doc`, `IEx.Helpers.h`, or local `node_modules` types) instead of copying upstream reference documentation.
+- Point agents to local lookup commands (such as `go doc`, `mix help`, or local `node_modules` types) instead of copying upstream reference documentation.
 
 ## Tool Discovery
 

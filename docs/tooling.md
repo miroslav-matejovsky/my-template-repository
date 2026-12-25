@@ -28,7 +28,6 @@ skills, guides, and documentation in a project never mention it. The tests check
 - `update`: replaced by `update-template`.
 - `keep`: copied once, then owned by the project. `README.md`, `.gitignore`, and
   `.gitattributes` must be here, because `init` builds them.
-- `requires`: stacks that must come first.
 
 `template-check` fails when the list and the files differ. `init` writes the matching sections
 to `.mise/template.toml` in the project.
@@ -77,8 +76,6 @@ Useful in a project:
   Rules written into `AGENTS.md` are lost with the next update, unless it is under `keep`.
 - `work/issues/README.md` and `work/backlog/README.md` contain lists of the project. Restore
   them after an update, or move them to `keep`.
-- Add `phoenix` to an `elixir` project: add `[phoenix]` with empty `update` and `keep` lists.
-  Its part of `.gitignore` must be added by hand.
 - Use another source: set `TEMPLATE_REPO` or `TEMPLATE_BRANCH` in `.mise/config.local.toml`.
 
 ## Tasks of this repository

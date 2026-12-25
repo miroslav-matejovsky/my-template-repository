@@ -1,8 +1,38 @@
-# Phoenix tasks. Loaded after elixir.toml and replaces its setup task.
+# Phoenix stack configuration.
+# use 'mise outdated --bump' to see outdated dependencies
+
+# Explicit development tool versions. Keep Elixir compatible with Erlang/OTP.
+[tools]
+erlang = "29.2.1"
+elixir = "1.20.5"
 
 [tasks.setup]
 description = "Install deps, set up Ecto database, and build assets"
 run = "mix setup"
+
+[tasks.tidy]
+description = "Remove unused dependencies from mix.lock"
+run = "mix deps.unlock --unused"
+
+[tasks.fmt]
+description = "Format Elixir code and HEEx"
+run = "mix format"
+
+[tasks.compile]
+description = "Compile Elixir code and fail on warnings"
+run = "mix compile --warnings-as-errors"
+
+[tasks.lint]
+description = "Run Credo strict checks (requires {:credo, ..., only: [:dev, :test]} in mix.exs)"
+run = "mix credo --strict"
+
+[tasks.deps]
+description = "List outdated Hex dependencies"
+run = "mix hex.outdated"
+
+[tasks.audit]
+description = "Fail on dependencies that are retired or have security advisories (needs network)"
+run = "mix hex.audit"
 
 [tasks.run]
 description = "Start the Phoenix server for development"
@@ -11,3 +41,15 @@ run = "mix phx.server"
 [tasks.db-reset]
 description = "Drop, recreate, migrate, and seed the Ecto database"
 run = "mix ecto.reset"
+
+[tasks.all]
+description = "Run all checks and tests before considering work complete"
+# Covers `mix precommit`. To include Credo, copy this task to .mise/config.toml and add
+# { task = "lint" } there.
+run = [
+  { task = "clean" },
+  { task = "tidy" },
+  { task = "fmt" },
+  { task = "compile" },
+  { task = "test" },
+]

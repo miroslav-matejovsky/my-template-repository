@@ -202,9 +202,9 @@ class OutdatedStacksTest(unittest.TestCase):
             (root / "stacks" / "go" / ".mise" / "conf.d" / "go.toml").write_text(
                 '[tools]\ngo = "1.27.5"\n', encoding="utf-8",
             )
-            (root / "stacks" / "phoenix" / ".mise" / "conf.d").mkdir(parents=True)
-            (root / "stacks" / "phoenix" / ".mise" / "conf.d" / "phoenix.toml").write_text(
-                '[tasks.run]\nrun = "mix phx.server"\n', encoding="utf-8",
+            (root / "stacks" / "tasks-only" / ".mise" / "conf.d").mkdir(parents=True)
+            (root / "stacks" / "tasks-only" / ".mise" / "conf.d" / "tasks.toml").write_text(
+                '[tasks.run]\nrun = "echo run"\n', encoding="utf-8",
             )
             found = outdated_stacks.discover_tool_stacks(root)
             self.assertEqual([path.name for path in found], ["go"])

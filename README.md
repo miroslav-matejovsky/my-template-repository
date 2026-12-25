@@ -6,8 +6,7 @@ agent skills, linters, and [mise](https://mise.jdx.dev/) tasks, and nothing it d
 | Stack | Provides |
 | --- | --- |
 | `go` | Go toolchain, linters, architecture checks, tests, and skill |
-| `elixir` | Erlang and Elixir, formatting, strict compilation, tests, and skill |
-| `phoenix` | Phoenix tasks and skill, includes `elixir` |
+| `phoenix` | Erlang and Elixir, formatting, strict compilation, tests, security audit, and skills for Elixir, Phoenix, Ecto, and LiveView |
 | `astro` | Node, pnpm, Biome, Astro type checks, Vitest, build, and skill |
 
 ## Create a Project
@@ -23,6 +22,7 @@ agent skills, linters, and [mise](https://mise.jdx.dev/) tasks, and nothing it d
 
 4. Review the result. `.mise/template.toml` lists every file that came from here.
 5. Adjust `docs/principles/` to the project, create the application, and run `mise run all`.
+   For Phoenix, follow the [Phoenix setup](docs/phoenix.md).
 6. Commit.
 
 `init` never commits. It refuses to run in this repository and with uncommitted changes.
@@ -42,6 +42,7 @@ touched. Move a line from one list to the other to change that. Review the resul
 
 - [Development tooling](docs/tooling.md): how this repository works.
 - [Stacks](stacks/README.md): what each stack contains.
+- [Phoenix setup](docs/phoenix.md): how to create a Phoenix application in a new project.
 - [Tasks](.mise/tasks/README.md): the tasks every project gets.
 
 ## How to use the work folder for agentic development

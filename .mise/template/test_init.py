@@ -128,26 +128,38 @@ class ProjectTest(unittest.TestCase):
                 attributes = (root / ".gitattributes").read_text(encoding="utf-8").splitlines()
                 self.assertIn("* text=auto eol=lf", attributes)
 
-    def test_phoenix_joins_common_elixir_and_phoenix(self) -> None:
-        root = self.projects["phoenix"]
-        self.assertEqual(
-            list(manifest.load_manifest(root / manifest.PROJECT_PATH)),
-            ["shared", "common", "elixir", "phoenix"],
-        )
-        parts = [
-            manifest.source_path(git_fixture.TOOL_ROOT, name, ".gitignore").read_text(encoding="utf-8")
-            for name in ("common", "elixir", "phoenix")
+    def test_ignore_file_joins_common_and_stack(self) -> None:
+        for stack, root in self.projects.items():
+            with self.subTest(stack):
+                self.assertEqual(
+                    list(manifest.load_manifest(root / manifest.PROJECT_PATH)), ["shared", "common", stack],
+                )
+                parts = [
+                    manifest.source_path(git_fixture.TOOL_ROOT, name, ".gitignore").read_text(encoding="utf-8")
+                    for name in ("common", stack)
+                ]
+                self.assertEqual((root / ".gitignore").read_text(encoding="utf-8"), "\n".join(parts))
+
+    def test_phoenix_ignores_generated_files_only(self) -> None:
+        """The project keeps its own .gitignore, so it must cover the one from mix phx.new."""
+        generated = [
+            "_build/x", "cover/x", "deps/x", "doc/x", ".fetch", "erl_crash.dump", "x.ez", "tmp/x", "app-0.1.0.tar",
+            "priv/static/assets/x", "priv/static/cache_manifest.json", "npm-debug.log", "assets/node_modules/x",
+            "app_dev.db", "app_dev.db-shm", "app_dev.db-wal",
         ]
-        self.assertEqual((root / ".gitignore").read_text(encoding="utf-8"), "\n".join(parts))
+        # mix phx.gen.release writes the scripts that a deployment starts.
+        committed = ["rel/overlays/bin/server", "rel/overlays/bin/migrate.bat", "lib/app/doc/x.ex", "priv/static/robots.txt"]
+        ignored = git_fixture.git(self.projects["phoenix"], "check-ignore", *generated, *committed).split()
+        self.assertEqual(ignored, generated)
 
     def test_ignore_rules_fit_the_stack(self) -> None:
         rules = {
             stack: (root / ".gitignore").read_text(encoding="utf-8").splitlines()
             for stack, root in self.projects.items()
         }
-        self.assertIn("_build/", rules["elixir"])
+        self.assertIn("/_build/", rules["phoenix"])
         self.assertIn("node_modules/", rules["astro"])
-        self.assertNotIn("_build/", rules["go"])
+        self.assertNotIn("/_build/", rules["go"])
         self.assertNotIn("node_modules/", rules["go"])
 
 
@@ -181,7 +193,7 @@ class SafetyTest(unittest.TestCase):
     def test_refuses_missing_unknown_and_conflicting_stacks(self) -> None:
         self._assert_refused([], "name a stack")
         self._assert_refused(["rust"], "unknown stack 'rust'")
-        self._assert_refused(["go", "elixir"], r"\.mise/tasks/test\.py")
+        self._assert_refused(["go", "phoenix"], r"\.mise/tasks/test\.py")
 
     def test_accepts_another_origin_and_keeps_ignored_files(self) -> None:
         git_fixture.git(self.root, "remote", "add", "origin", "git@github.com:example/project.git")
@@ -243,7 +255,7 @@ class MainTest(unittest.TestCase):
             self.assertIn("init: name a stack", err)
             code, out, err = self._run(root, "phoenix")
             self.assertEqual((code, err), (0, ""))
-            self.assertIn("elixir, phoenix", out)
+            self.assertIn("project created for phoenix\n", out)
             self.assertIn(manifest.PROJECT_PATH, out)
 
 

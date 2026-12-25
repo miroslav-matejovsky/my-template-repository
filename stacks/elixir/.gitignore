@@ -1,8 +1,0 @@
-# Elixir
-_build/
-deps/
-/cover/
-erl_crash.dump
-*.ez
-*.plt
-*.plt.hash

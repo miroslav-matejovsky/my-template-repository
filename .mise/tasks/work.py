@@ -1,7 +1,7 @@
 #!/usr/bin/env python
-#MISE description="Show an overview of the dev folder (plans, studies, issues, backlog, principles)"
+#MISE description="Show an overview of the work folder (plans, studies, issues, backlog)"
 #MISE raw_args=true
-"""Summarize the dev folder or list items per category with an optional item limit."""
+"""Summarize the work folder or list items per category with an optional item limit."""
 
 import argparse
 from collections import Counter
@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 from typing import Optional, Sequence
 
-CATEGORIES = ("plans", "studies", "issues", "backlog", "principles")
+CATEGORIES = ("plans", "studies", "issues", "backlog")
 DEFAULT_LIMIT = 5
 
 STEP_FILE_PATTERN = re.compile(r"^\d+-.*\.md$", re.IGNORECASE)
@@ -24,8 +24,8 @@ BACKLOG_DETAIL_FIELDS = ("value", "effort", "complexity")
 
 
 @dataclass(frozen=True)
-class DevItem:
-    """Single item discovered inside a dev category directory."""
+class WorkItem:
+    """Single item discovered inside a work category directory."""
 
     name: str
     title: str
@@ -37,11 +37,11 @@ class DevItem:
 
 @dataclass(frozen=True)
 class CategoryReport:
-    """Scan result for one category under dev/."""
+    """Scan result for one category under work/."""
 
     name: str
     exists: bool
-    items: tuple[DevItem, ...]
+    items: tuple[WorkItem, ...]
 
 
 def project_root() -> Path:
@@ -93,7 +93,7 @@ def _unquote(value: str) -> str:
     return value
 
 
-def _scan_item(category: str, entry: Path) -> DevItem:
+def _scan_item(category: str, entry: Path) -> WorkItem:
     if entry.is_dir():
         readme = entry / "README.md"
         if readme.is_file():
@@ -113,7 +113,7 @@ def _scan_item(category: str, entry: Path) -> DevItem:
                 open_questions.is_file()
                 and bool(open_questions.read_text(encoding="utf-8").strip())
             )
-        return DevItem(
+        return WorkItem(
             name=entry.name,
             title=title,
             is_dir=True,
@@ -123,24 +123,24 @@ def _scan_item(category: str, entry: Path) -> DevItem:
         )
 
     metadata, title = parse_markdown_info(entry.read_text(encoding="utf-8"), entry.stem)
-    return DevItem(name=entry.stem, title=title, is_dir=False, metadata=metadata)
+    return WorkItem(name=entry.stem, title=title, is_dir=False, metadata=metadata)
 
 
-def scan_dev(root: Path) -> list[CategoryReport]:
-    """Scan dev/ categories under root and return deterministic reports."""
-    dev_dir = root / "dev"
-    if not dev_dir.is_dir():
-        raise FileNotFoundError(f"dev directory not found: {dev_dir}")
+def scan_work(root: Path) -> list[CategoryReport]:
+    """Scan work/ categories under root and return deterministic reports."""
+    work_dir = root / "work"
+    if not work_dir.is_dir():
+        raise FileNotFoundError(f"work directory not found: {work_dir}")
 
     reports: list[CategoryReport] = []
     for category in CATEGORIES:
-        category_dir = dev_dir / category
+        category_dir = work_dir / category
         if not category_dir.is_dir():
             reports.append(CategoryReport(name=category, exists=False, items=()))
             continue
 
         entries = sorted(category_dir.iterdir(), key=lambda path: path.name.lower())
-        items: list[DevItem] = []
+        items: list[WorkItem] = []
         for entry in entries:
             if entry.name.startswith(".") or entry.name.lower() == "readme.md":
                 continue
@@ -178,7 +178,7 @@ def _format_counts(counts: Counter[str], preferred_order: tuple[str, ...]) -> st
     return ", ".join(parts)
 
 
-def summarize_items(category: str, items: tuple[DevItem, ...]) -> str:
+def summarize_items(category: str, items: tuple[WorkItem, ...]) -> str:
     """Build a concise breakdown for a category when items are not listed individually."""
     if not items:
         return ""
@@ -202,7 +202,7 @@ def summarize_items(category: str, items: tuple[DevItem, ...]) -> str:
     return ""
 
 
-def _format_detailed_item(category: str, item: DevItem) -> str:
+def _format_detailed_item(category: str, item: WorkItem) -> str:
     if item.title.lower() != item.name.lower():
         line = f"  - {item.name}: {item.title}"
     else:
@@ -238,9 +238,9 @@ def format_overview(
     detailed: bool = False,
     limit: int = DEFAULT_LIMIT,
 ) -> str:
-    """Format scanned dev/ reports in summarized or detailed view."""
+    """Format scanned work/ reports in summarized or detailed view."""
     if not detailed:
-        lines = ["dev overview (summary)"]
+        lines = ["work overview (summary)"]
         name_width = max(len(report.name) for report in reports)
         for report in reports:
             label = report.name.ljust(name_width)
@@ -261,7 +261,7 @@ def format_overview(
                 lines.append(f"  {label}  {count:2d}  ({detail})")
         return "\n".join(lines)
 
-    lines = ["dev overview (detailed)"]
+    lines = ["work overview (detailed)"]
     for report in reports:
         lines.append("")
         if not report.exists:
@@ -286,7 +286,7 @@ def format_overview(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Create the CLI argument parser for the dev overview task."""
+    """Create the CLI argument parser for the work overview task."""
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -312,16 +312,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None, root: Optional[Path] = None) -> int:
-    """Parse arguments, scan dev/, and print the formatted overview."""
+    """Parse arguments, scan work/, and print the formatted overview."""
     parser = build_parser()
     arguments = parser.parse_args(argv)
     if arguments.limit < 0:
         parser.error("--limit must be 0 or greater")
     base = root if root is not None else project_root()
     try:
-        reports = scan_dev(base)
+        reports = scan_work(base)
     except OSError as error:
-        parser.exit(1, f"dev: {error}\n")
+        parser.exit(1, f"work: {error}\n")
     print(format_overview(reports, detailed=arguments.detailed, limit=arguments.limit))
     return 0
 

@@ -9,4 +9,4 @@ Remove this directory and `.mise/conf.d/template.toml` when setting up a derived
 - `outdated_stacks.py`: runs `mise outdated` (with optional `--bump`) in isolation for
   every stack under `stacks/` that declares `[tools]`.
 - `test_template.py`: unit tests for template validation, stack outdated checks, `clean`,
-  and `dev`.
+  `work`, and `update-template`.

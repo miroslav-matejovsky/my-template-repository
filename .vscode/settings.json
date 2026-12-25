@@ -83,14 +83,14 @@
     {
       "icon": "docs",
       "extensions": [
-        "dev"
+        "work"
       ],
       "format": "svg"
     },
     {
       "icon": "config",
       "extensions": [
-        "mise-tasks"
+        ".mise"
       ],
       "format": "svg"
     }

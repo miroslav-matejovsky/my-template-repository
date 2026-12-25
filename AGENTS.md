@@ -14,7 +14,7 @@
 - When unclear, explain problem and ask for clarification, or write note to local file and stop.
 - After code changes, run `mise run all`. It must pass before the task is complete.
 - Experimentation phase. Favor progress and clean code over backwards compatibility.
-- Bigger decisions must be evaluated against principles defined in `dev/principles` folder.
+- Bigger decisions must be evaluated against principles defined in `docs/principles` folder.
 
 ## Skills
 
@@ -98,7 +98,6 @@
 - Explain only when needed.
 - No boilerplate unless requested.
 - No em dashes.
-- Use plain ASCII punctuation.
 - Code must be copy-paste safe.
 - Return minimum output needed for task.
 - If implementation is incomplete, document remaining work in `.todo` at repository root.

@@ -20,10 +20,10 @@ TEMPLATE_BRANCH = "main"
 description = "Show available tasks"
 run = "mise tasks ls"
 
-[tasks.update-dev]
-description = "Replace dev/ READMEs (excluding principles) from template main"
+[tasks.update-work]
+description = "Replace work/ READMEs from template main"
 raw = true
-run = "python .mise/tasks/update-template.py dev"
+run = "python .mise/tasks/update-template.py work"
 
 [tasks.update-skills]
 description = "Replace local template skills in .agents/skills/ from template main"

@@ -42,7 +42,7 @@ Step order:
 
 Requirements:
 - Plan must be understandable and actionable even by a medium-skilled developer.
-- Plan must be evaluated against the principles defined in the `dev/principles` folder.
+- Plan must be evaluated against the principles defined in the `docs/principles` folder.
 - Every task must describe **what to change, where to change it, and how it will be verified**
 - Reference specific files, APIs, classes, methods, database objects, and tests whenever possible
 - Define implementation order explicitly through dependencies

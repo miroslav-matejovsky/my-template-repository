@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-#MISE description="Update dev/ READMEs (excluding principles) and local template skills from template main"
+#MISE description="Update work/ READMEs and local template skills from template main"
 #MISE raw_args=true
-"""Replace local dev/ READMEs and existing template skills from the template repository.
+"""Replace local work/ READMEs and existing template skills from the template repository.
 
 Scope:
-- dev: replaces dev/README.md and dev/<folder>/README.md for every subfolder under
-  template dev/ except dev/principles/ (which stays completely out of sync).
+- work: replaces work/README.md and work/<folder>/README.md for every subfolder under
+  template work/.
 - skills: replaces each local .agents/skills/<name>/ directory that matches a skill in
   the template repository (root .agents/skills/ or stacks/*/.agents/skills/). Never
   auto-installs new skills and preserves project-specific skills.
@@ -23,8 +23,7 @@ from typing import Callable, Optional, Sequence
 
 DEFAULT_REPO = "https://github.com/miroslav-matejovsky/template-repository.git"
 DEFAULT_BRANCH = "main"
-EXCLUDED_DEV_DIRS = frozenset({"principles"})
-TARGETS = ("all", "dev", "skills")
+TARGETS = ("all", "work", "skills")
 
 
 @dataclass(frozen=True)
@@ -119,22 +118,22 @@ def _run_git(cwd: Path, *args: str) -> str:
     return completed.stdout.strip()
 
 
-def collect_dev_files(template_root: Path) -> list[Path]:
-    """Return relative paths of template dev/ READMEs to sync (excluding principles)."""
-    dev_dir = template_root / "dev"
-    if not dev_dir.is_dir():
+def collect_work_files(template_root: Path) -> list[Path]:
+    """Return relative paths of template work/ READMEs to sync."""
+    work_dir = template_root / "work"
+    if not work_dir.is_dir():
         return []
 
     selected: list[Path] = []
-    root_readme = dev_dir / "README.md"
+    root_readme = work_dir / "README.md"
     if root_readme.is_file():
-        selected.append(Path("dev") / "README.md")
+        selected.append(Path("work") / "README.md")
 
-    for entry in sorted(dev_dir.iterdir(), key=lambda item: item.name.lower()):
-        if not entry.is_dir() or entry.name.startswith(".") or entry.name in EXCLUDED_DEV_DIRS:
+    for entry in sorted(work_dir.iterdir(), key=lambda item: item.name.lower()):
+        if not entry.is_dir() or entry.name.startswith("."):
             continue
         if (entry / "README.md").is_file():
-            selected.append(Path("dev") / entry.name / "README.md")
+            selected.append(Path("work") / entry.name / "README.md")
 
     return selected
 
@@ -179,10 +178,10 @@ def _dir_snapshot(directory: Path) -> dict[str, bytes]:
     return snapshot
 
 
-def sync_dev(root: Path, template_root: Path, *, dry_run: bool = False) -> list[UpdateAction]:
-    """Replace dev/README.md and non-principles dev/<folder>/README.md files."""
+def sync_work(root: Path, template_root: Path, *, dry_run: bool = False) -> list[UpdateAction]:
+    """Replace work/README.md and work/<folder>/README.md files."""
     actions: list[UpdateAction] = []
-    for rel in collect_dev_files(template_root):
+    for rel in collect_work_files(template_root):
         src = template_root / rel
         dst = root / rel
         _ensure_within_root(dst, root)
@@ -253,8 +252,8 @@ def update_template(
 
     if not dry_run and not force:
         check_paths: list[str] = []
-        if target in ("all", "dev"):
-            check_paths.append("dev")
+        if target in ("all", "work"):
+            check_paths.append("work")
         if target in ("all", "skills"):
             check_paths.append(".agents/skills")
         status = _run_git(root, "status", "--porcelain", "--", *check_paths)
@@ -281,8 +280,8 @@ def update_template(
         commit = _run_git(tmp_dir, "rev-parse", "--short", "HEAD")
 
         actions: list[UpdateAction] = []
-        if target in ("all", "dev"):
-            actions.extend(sync_dev(root, tmp_dir, dry_run=dry_run))
+        if target in ("all", "work"):
+            actions.extend(sync_work(root, tmp_dir, dry_run=dry_run))
         if target in ("all", "skills"):
             actions.extend(sync_skills(root, tmp_dir, dry_run=dry_run))
     finally:
@@ -304,7 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         choices=TARGETS,
         default="all",
-        help="what to update: all (default), dev, or skills",
+        help="what to update: all (default), work, or skills",
     )
     parser.add_argument(
         "--dry-run",

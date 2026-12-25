@@ -6,9 +6,9 @@ or development approach at a specific point in time.
 A study gathers evidence, records findings, and may produce decisions, recommendations,
 backlog items, or follow-up work. Studies do not require a fixed structure, but every
 conclusion must be traceable to documented evidence.
-Only ASCII diagrams and text are allowed.
+Keep diagrams in readable plain-text form (Unicode characters are allowed when they improve clarity).
 
-Each study has its own folder under `dev/studies/`. The folder `README.md` is the
+Each study has its own folder under `work/studies/`. The folder `README.md` is the
 authoritative record.
 `summary.md` file captures the key findings and conclusions of the study in a concise and understandable manner.
 `open-questions.md` file captures the questions in simple words that need to be answered.

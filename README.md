@@ -43,21 +43,21 @@ Supported stacks live in [`stacks/`](stacks/README.md):
    ```
 
 `mise run` installs missing tools automatically. Use `mise tasks ls` to list tasks,
-`mise run dev` to inspect the `dev/` folder, `mise run update-template` (or `update-dev`
-/ `update-skills`) in derived projects to pull the latest `dev/` READMEs and existing
+`mise run work` to inspect the `work/` folder, `mise run update-template` (or `update-work`
+/ `update-skills`) in derived projects to pull the latest `work/` READMEs and existing
 template skills from `main`, and `mise run test` to run tests.
 
 See [stacks guide](stacks/README.md) for Windows PowerShell commands and stack details.
 See [development tooling](docs/tooling.md) for configuration, maintenance, and release
 commands. The [documentation index](docs/README.md) lists technical guides.
 
-## How to use the dev folder for agentic development
+## How to use the work folder for agentic development
 
-The `dev` folder contains a blueprint for effectively organizing and managing agentic development tasks and workflows.
+The `work` folder contains a blueprint for effectively organizing and managing agentic development tasks and workflows.
 
 The main idea is that nothing there is specific to agentic development. The same ideas are applicable to human teams as well. The main difference is that LLMs are significantly faster and therefore need more frequent guidance and oversight.
 
-My flow usually starts with an idea or an assignment. Before I dive into the details, I use `dev/study` and create a prompt that explores the topic and gathers relevant information and insights before moving on to implementation.
+My flow usually starts with an idea or an assignment. Before I dive into the details, I use `work/studies` and create a prompt that explores the topic and gathers relevant information and insights before moving on to implementation.
 
 The prompt usually contains facts that I already know, information gathered from other repositories, real data, and basically anything that can help the agent understand the context and make informed decisions.
 

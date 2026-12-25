@@ -18,8 +18,8 @@ for directory in (TEMPLATE_DIR, TASKS_DIR):
 
 import check  # noqa: E402
 import clean  # noqa: E402
-import dev  # noqa: E402
 import outdated_stacks  # noqa: E402
+import work  # noqa: E402
 
 
 def _load_task_module(module_name: str, filename: str):
@@ -233,22 +233,68 @@ class CleanTaskTest(unittest.TestCase):
                 self.assertTrue(path.exists(), f"expected {path} to be preserved")
 
 
-class DevTaskTest(unittest.TestCase):
-    """Verify dev overview scans dev/ deterministically."""
+class WorkTaskTest(unittest.TestCase):
+    """Verify work overview scans work/ deterministically without principles."""
 
-    def test_scans_categories(self) -> None:
+    def test_scans_working_record_categories_only(self) -> None:
+        self.assertEqual(work.CATEGORIES, ("plans", "studies", "issues", "backlog"))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "dev" / "principles").mkdir(parents=True)
-            (root / "dev" / "principles" / "p1.md").write_text("# Principle One\n", encoding="utf-8")
-            reports = dev.scan_dev(root)
+            (root / "work" / "plans" / "refactor").mkdir(parents=True)
+            (root / "work" / "plans" / "refactor" / "README.md").write_text(
+                "# Refactor Plan\n", encoding="utf-8",
+            )
+            (root / "work" / "plans" / "refactor" / "01-start.md").write_text(
+                "# Step 1\n", encoding="utf-8",
+            )
+            (root / "work" / "studies" / "cache").mkdir(parents=True)
+            (root / "work" / "studies" / "cache" / "README.md").write_text(
+                "# Cache Study\n", encoding="utf-8",
+            )
+            (root / "work" / "studies" / "cache" / "open-questions.md").write_text(
+                "# Questions\n", encoding="utf-8",
+            )
+            (root / "work" / "issues").mkdir(parents=True)
+            (root / "work" / "issues" / "bug.md").write_text(
+                "---\nseverity: major\nstatus: Observed\n---\n# Bug One\n",
+                encoding="utf-8",
+            )
+            (root / "work" / "backlog").mkdir(parents=True)
+            (root / "work" / "backlog" / "item.md").write_text(
+                "---\nvalue: High\neffort: S\n---\n# Backlog One\n",
+                encoding="utf-8",
+            )
+            (root / "docs" / "principles").mkdir(parents=True)
+            (root / "docs" / "principles" / "p1.md").write_text(
+                "# Principle One\n", encoding="utf-8",
+            )
+
+            reports = work.scan_work(root)
             by_name = {report.name: report for report in reports}
-            self.assertEqual(len(by_name["principles"].items), 1)
-            self.assertEqual(by_name["principles"].items[0].title, "Principle One")
+            self.assertNotIn("principles", by_name)
+            self.assertEqual(by_name["plans"].items[0].title, "Refactor Plan")
+            self.assertEqual(by_name["plans"].items[0].steps, 1)
+            self.assertTrue(by_name["studies"].items[0].has_open_questions)
+            self.assertEqual(by_name["issues"].items[0].metadata["severity"], "major")
+            self.assertEqual(by_name["backlog"].items[0].metadata["value"], "High")
+
+            summary = work.format_overview(reports)
+            self.assertTrue(summary.startswith("work overview (summary)"))
+            self.assertNotIn("principles", summary)
+
+            detailed = work.format_overview(reports, detailed=True)
+            self.assertTrue(detailed.startswith("work overview (detailed)"))
+            self.assertIn("Refactor Plan (1 step)", detailed)
+            self.assertIn("Cache Study [open-questions.md]", detailed)
+
+    def test_missing_work_dir_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(FileNotFoundError, "work directory not found"):
+                work.scan_work(Path(tmp))
 
 
 class UpdateTemplateTaskTest(unittest.TestCase):
-    """Verify update-template replaces dev READMEs and local matching skills safely."""
+    """Verify update-template replaces work READMEs and local matching skills safely."""
 
     @staticmethod
     def _git(repo: Path, *args: str) -> None:
@@ -274,23 +320,23 @@ class UpdateTemplateTaskTest(unittest.TestCase):
         self._git(repo, "commit", "-m", "initial")
 
     def _create_template_repo(self, path: Path) -> None:
-        (path / "dev" / "plans").mkdir(parents=True)
-        (path / "dev" / "studies" / "template-study").mkdir(parents=True)
-        (path / "dev" / "issues").mkdir(parents=True)
-        (path / "dev" / "backlog").mkdir(parents=True)
-        (path / "dev" / "principles").mkdir(parents=True)
-        (path / "dev" / "README.md").write_text("# Dev v2\n", encoding="utf-8")
-        (path / "dev" / "plans" / "README.md").write_text("# Plans v2\n", encoding="utf-8")
-        (path / "dev" / "studies" / "README.md").write_text("# Studies v2\n", encoding="utf-8")
-        (path / "dev" / "studies" / "template-study" / "README.md").write_text(
+        (path / "work" / "plans").mkdir(parents=True)
+        (path / "work" / "studies" / "template-study").mkdir(parents=True)
+        (path / "work" / "issues").mkdir(parents=True)
+        (path / "work" / "backlog").mkdir(parents=True)
+        (path / "docs" / "principles").mkdir(parents=True)
+        (path / "work" / "README.md").write_text("# Work v2\n", encoding="utf-8")
+        (path / "work" / "plans" / "README.md").write_text("# Plans v2\n", encoding="utf-8")
+        (path / "work" / "studies" / "README.md").write_text("# Studies v2\n", encoding="utf-8")
+        (path / "work" / "studies" / "template-study" / "README.md").write_text(
             "# Template Only Study\n", encoding="utf-8",
         )
-        (path / "dev" / "issues" / "README.md").write_text("# Issues v2\n", encoding="utf-8")
-        (path / "dev" / "backlog" / "README.md").write_text("# Backlog v2\n", encoding="utf-8")
-        (path / "dev" / "principles" / "README.md").write_text(
+        (path / "work" / "issues" / "README.md").write_text("# Issues v2\n", encoding="utf-8")
+        (path / "work" / "backlog" / "README.md").write_text("# Backlog v2\n", encoding="utf-8")
+        (path / "docs" / "principles" / "README.md").write_text(
             "# Principles v2 (must stay out of sync)\n", encoding="utf-8",
         )
-        (path / "dev" / "principles" / "evidence.md").write_text(
+        (path / "docs" / "principles" / "evidence.md").write_text(
             "# Evidence v2 (must stay out of sync)\n", encoding="utf-8",
         )
 
@@ -321,30 +367,30 @@ class UpdateTemplateTaskTest(unittest.TestCase):
         self._init_git_repo(path)
 
     def _create_derived_repo(self, path: Path) -> None:
-        (path / "dev" / "plans" / "my-plan").mkdir(parents=True)
-        (path / "dev" / "studies" / "my-study").mkdir(parents=True)
-        (path / "dev" / "issues").mkdir(parents=True)
-        (path / "dev" / "backlog").mkdir(parents=True)
-        (path / "dev" / "principles").mkdir(parents=True)
-        (path / "dev" / "README.md").write_text("# Dev v1\n", encoding="utf-8")
-        (path / "dev" / "plans" / "README.md").write_text("# Plans v1\n", encoding="utf-8")
-        (path / "dev" / "plans" / "my-plan" / "README.md").write_text(
+        (path / "work" / "plans" / "my-plan").mkdir(parents=True)
+        (path / "work" / "studies" / "my-study").mkdir(parents=True)
+        (path / "work" / "issues").mkdir(parents=True)
+        (path / "work" / "backlog").mkdir(parents=True)
+        (path / "docs" / "principles").mkdir(parents=True)
+        (path / "work" / "README.md").write_text("# Work v1\n", encoding="utf-8")
+        (path / "work" / "plans" / "README.md").write_text("# Plans v1\n", encoding="utf-8")
+        (path / "work" / "plans" / "my-plan" / "README.md").write_text(
             "# My Plan\n", encoding="utf-8",
         )
-        (path / "dev" / "studies" / "README.md").write_text("# Studies v1\n", encoding="utf-8")
-        (path / "dev" / "studies" / "my-study" / "README.md").write_text(
+        (path / "work" / "studies" / "README.md").write_text("# Studies v1\n", encoding="utf-8")
+        (path / "work" / "studies" / "my-study" / "README.md").write_text(
             "# My Study\n", encoding="utf-8",
         )
-        (path / "dev" / "issues" / "README.md").write_text(
+        (path / "work" / "issues" / "README.md").write_text(
             "# Issues v1\n\n## Open issues\n- item\n", encoding="utf-8",
         )
-        (path / "dev" / "backlog" / "README.md").write_text(
+        (path / "work" / "backlog" / "README.md").write_text(
             "# Backlog v1\n\n| 1 | item |\n", encoding="utf-8",
         )
-        (path / "dev" / "principles" / "README.md").write_text(
+        (path / "docs" / "principles" / "README.md").write_text(
             "# Project Principles\n", encoding="utf-8",
         )
-        (path / "dev" / "principles" / "evidence.md").write_text(
+        (path / "docs" / "principles" / "evidence.md").write_text(
             "# Project Evidence\n", encoding="utf-8",
         )
 
@@ -368,8 +414,9 @@ class UpdateTemplateTaskTest(unittest.TestCase):
         (path / ".agents" / "skills" / ".gitkeep").write_text("", encoding="utf-8")
         self._init_git_repo(path)
 
-    def test_updates_dev_readmes_and_existing_skills_only(self) -> None:
+    def test_updates_work_readmes_and_existing_skills_only(self) -> None:
         update_template = _load_task_module("update_template", "update-template.py")
+        self.assertFalse(hasattr(update_template, "EXCLUDED_DEV_DIRS"))
         with tempfile.TemporaryDirectory() as tmp:
             template_repo = Path(tmp) / "template"
             derived_repo = Path(tmp) / "derived"
@@ -381,27 +428,27 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             )
 
             self.assertTrue(result.commit)
-            # Non-principles dev READMEs updated.
-            self.assertEqual((derived_repo / "dev" / "README.md").read_text(encoding="utf-8"), "# Dev v2\n")
-            self.assertEqual((derived_repo / "dev" / "plans" / "README.md").read_text(encoding="utf-8"), "# Plans v2\n")
-            self.assertEqual((derived_repo / "dev" / "studies" / "README.md").read_text(encoding="utf-8"), "# Studies v2\n")
-            self.assertEqual((derived_repo / "dev" / "issues" / "README.md").read_text(encoding="utf-8"), "# Issues v2\n")
-            self.assertEqual((derived_repo / "dev" / "backlog" / "README.md").read_text(encoding="utf-8"), "# Backlog v2\n")
+            # All work READMEs updated.
+            self.assertEqual((derived_repo / "work" / "README.md").read_text(encoding="utf-8"), "# Work v2\n")
+            self.assertEqual((derived_repo / "work" / "plans" / "README.md").read_text(encoding="utf-8"), "# Plans v2\n")
+            self.assertEqual((derived_repo / "work" / "studies" / "README.md").read_text(encoding="utf-8"), "# Studies v2\n")
+            self.assertEqual((derived_repo / "work" / "issues" / "README.md").read_text(encoding="utf-8"), "# Issues v2\n")
+            self.assertEqual((derived_repo / "work" / "backlog" / "README.md").read_text(encoding="utf-8"), "# Backlog v2\n")
 
-            # dev/principles/ kept completely out of sync.
+            # docs/principles/ stays untouched by template updates.
             self.assertEqual(
-                (derived_repo / "dev" / "principles" / "README.md").read_text(encoding="utf-8"),
+                (derived_repo / "docs" / "principles" / "README.md").read_text(encoding="utf-8"),
                 "# Project Principles\n",
             )
             self.assertEqual(
-                (derived_repo / "dev" / "principles" / "evidence.md").read_text(encoding="utf-8"),
+                (derived_repo / "docs" / "principles" / "evidence.md").read_text(encoding="utf-8"),
                 "# Project Evidence\n",
             )
 
             # Project working records preserved and template study not copied.
-            self.assertTrue((derived_repo / "dev" / "plans" / "my-plan" / "README.md").is_file())
-            self.assertTrue((derived_repo / "dev" / "studies" / "my-study" / "README.md").is_file())
-            self.assertFalse((derived_repo / "dev" / "studies" / "template-study").exists())
+            self.assertTrue((derived_repo / "work" / "plans" / "my-plan" / "README.md").is_file())
+            self.assertTrue((derived_repo / "work" / "studies" / "my-study" / "README.md").is_file())
+            self.assertFalse((derived_repo / "work" / "studies" / "template-study").exists())
 
             # Existing go skill replaced (including extra file added and obsolete file removed).
             self.assertIn("# Go v2", (derived_repo / ".agents" / "skills" / "go" / "SKILL.md").read_text(encoding="utf-8"))
@@ -414,7 +461,7 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             self.assertFalse((derived_repo / ".agents" / "skills" / "shared-skill").exists())
             self.assertTrue((derived_repo / ".agents" / "skills" / ".gitkeep").is_file())
 
-    def test_target_dev_does_not_touch_skills_and_target_skills_does_not_touch_dev(self) -> None:
+    def test_target_work_does_not_touch_skills_and_target_skills_does_not_touch_work(self) -> None:
         update_template = _load_task_module("update_template", "update-template.py")
         with tempfile.TemporaryDirectory() as tmp:
             template_repo = Path(tmp) / "template"
@@ -423,15 +470,25 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             self._create_derived_repo(derived_repo)
 
             update_template.update_template(
-                derived_repo, target="dev", repo=str(template_repo), branch="main",
+                derived_repo, target="work", repo=str(template_repo), branch="main",
             )
-            self.assertEqual((derived_repo / "dev" / "README.md").read_text(encoding="utf-8"), "# Dev v2\n")
+            self.assertEqual((derived_repo / "work" / "README.md").read_text(encoding="utf-8"), "# Work v2\n")
             self.assertIn("# Go v1", (derived_repo / ".agents" / "skills" / "go" / "SKILL.md").read_text(encoding="utf-8"))
 
             update_template.update_template(
                 derived_repo, target="skills", repo=str(template_repo), branch="main",
             )
             self.assertIn("# Go v2", (derived_repo / ".agents" / "skills" / "go" / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_rejects_removed_dev_target(self) -> None:
+        update_template = _load_task_module("update_template", "update-template.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            derived_repo = Path(tmp) / "derived"
+            self._create_derived_repo(derived_repo)
+            with self.assertRaisesRegex(ValueError, "invalid target"):
+                update_template.update_template(
+                    derived_repo, target="dev", repo=str(derived_repo), branch="main",
+                )
 
     def test_dry_run_makes_no_changes(self) -> None:
         update_template = _load_task_module("update_template", "update-template.py")
@@ -446,10 +503,10 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             )
 
             statuses = {action.path: action.status for action in result.actions}
-            self.assertEqual(statuses["dev/README.md"], "updated")
+            self.assertEqual(statuses["work/README.md"], "updated")
             self.assertEqual(statuses[".agents/skills/go"], "updated")
             self.assertEqual(statuses[".agents/skills/billing"], "preserved")
-            self.assertEqual((derived_repo / "dev" / "README.md").read_text(encoding="utf-8"), "# Dev v1\n")
+            self.assertEqual((derived_repo / "work" / "README.md").read_text(encoding="utf-8"), "# Work v1\n")
             self.assertIn("# Go v1", (derived_repo / ".agents" / "skills" / "go" / "SKILL.md").read_text(encoding="utf-8"))
 
     def test_refuses_dirty_target_without_force_and_allows_unrelated_dirty_files(self) -> None:
@@ -460,20 +517,23 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             self._create_template_repo(template_repo)
             self._create_derived_repo(derived_repo)
 
-            # Unrelated dirty file does not block update-dev.
+            # Unrelated dirty files (including docs/principles) do not block update-work.
             (derived_repo / "notes.txt").write_text("wip\n", encoding="utf-8")
+            (derived_repo / "docs" / "principles" / "README.md").write_text(
+                "# Edited Principles\n", encoding="utf-8",
+            )
             update_template.update_template(
-                derived_repo, target="dev", repo=str(template_repo), branch="main",
+                derived_repo, target="work", repo=str(template_repo), branch="main",
             )
 
-            # Dirty file inside target blocks update-dev unless --force.
+            # Dirty file inside target blocks update-work unless --force.
             with self.assertRaisesRegex(ValueError, "uncommitted changes"):
                 update_template.update_template(
-                    derived_repo, target="dev", repo=str(template_repo), branch="main",
+                    derived_repo, target="work", repo=str(template_repo), branch="main",
                 )
 
             update_template.update_template(
-                derived_repo, target="dev", repo=str(template_repo), branch="main", force=True,
+                derived_repo, target="work", repo=str(template_repo), branch="main", force=True,
             )
 
     def test_refuses_running_inside_template_repo(self) -> None:
@@ -485,14 +545,14 @@ class UpdateTemplateTaskTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "template repository"):
                 update_template.update_template(repo, target="all", repo=str(repo), branch="main")
 
-    def test_adds_new_dev_category_updates_local_shared_skill_and_reports_unchanged(self) -> None:
+    def test_adds_new_work_category_updates_local_shared_skill_and_reports_unchanged(self) -> None:
         update_template = _load_task_module("update_template", "update-template.py")
         with tempfile.TemporaryDirectory() as tmp:
             template_repo = Path(tmp) / "template"
             derived_repo = Path(tmp) / "derived"
             self._create_template_repo(template_repo)
-            (template_repo / "dev" / "decisions").mkdir(parents=True)
-            (template_repo / "dev" / "decisions" / "README.md").write_text(
+            (template_repo / "work" / "decisions").mkdir(parents=True)
+            (template_repo / "work" / "decisions" / "README.md").write_text(
                 "# Decisions\n", encoding="utf-8",
             )
             self._git(template_repo, "add", "-A")
@@ -512,7 +572,7 @@ class UpdateTemplateTaskTest(unittest.TestCase):
                 derived_repo, target="all", repo=str(template_repo), branch="main",
             )
             first_statuses = {action.path: action.status for action in first.actions}
-            self.assertEqual(first_statuses["dev/decisions/README.md"], "added")
+            self.assertEqual(first_statuses["work/decisions/README.md"], "added")
             self.assertEqual(first_statuses[".agents/skills/shared-skill"], "updated")
             self.assertIn(
                 "# Shared v2",
@@ -523,7 +583,7 @@ class UpdateTemplateTaskTest(unittest.TestCase):
                 derived_repo, target="all", repo=str(template_repo), branch="main", force=True,
             )
             second_statuses = {action.path: action.status for action in second.actions}
-            self.assertEqual(second_statuses["dev/decisions/README.md"], "unchanged")
+            self.assertEqual(second_statuses["work/decisions/README.md"], "unchanged")
             self.assertEqual(second_statuses[".agents/skills/shared-skill"], "unchanged")
             self.assertEqual(second_statuses[".agents/skills/go"], "unchanged")
             self.assertEqual(second_statuses[".agents/skills/billing"], "preserved")

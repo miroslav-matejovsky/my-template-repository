@@ -1,9 +1,6 @@
 .mise/config.local.toml
 __pycache__/
 *.pyc
-bin/
 .test-results/
-.gocache/
-.data/
+.cache/
 .tmp/
-.repos/

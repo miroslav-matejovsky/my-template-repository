@@ -1,0 +1,15 @@
+# mise and task scripts
+.mise/config.local.toml
+__pycache__/
+*.pyc
+bin/
+.test-results/
+.cache/
+.data/
+.tmp/
+.repos/
+
+# Secrets
+.env
+.env.*
+!.env.example

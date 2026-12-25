@@ -1,0 +1,7 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    // Node runs scripts by removing the types. Report syntax that it cannot remove, such as enums.
+    "erasableSyntaxOnly": true
+  }
+}

@@ -1,0 +1,16 @@
+# Settings for the task scripts in .mise/tasks/.
+# .mise/config.toml wins over every file in .mise/conf.d/.
+
+[tools]
+# Runs the task scripts.
+python = "3.15.3"
+
+[env]
+# Source of `mise run update-template`. Override in .mise/config.local.toml, for example to
+# use SSH or a fork.
+TEMPLATE_REPO = "https://github.com/miroslav-matejovsky/template-repository.git"
+TEMPLATE_BRANCH = "main"
+
+[tasks.default]
+description = "Show available tasks"
+run = "mise tasks ls"

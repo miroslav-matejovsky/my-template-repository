@@ -12,9 +12,16 @@
 - Do not re-read files already read unless file may have changed.
 - Keep solutions simple and direct.
 - When unclear, explain problem and ask for clarification, or write note to local file and stop.
-- Before task complete and code changes are made, run `mise run all` and `mise run all` must pass.
+- After code changes, run `mise run all`. It must pass before the task is complete.
 - Experimentation phase. Favor progress and clean code over backwards compatibility.
-- Bigger decisions must be evaluated against principles defined in `dev/principles` folder.
+- Bigger decisions must be evaluated against principles defined in `docs/principles` folder.
+
+## Skills
+
+- Language, framework, and project conventions live in `.agents/skills/<name>/SKILL.md`.
+- Before you read or change code, load every skill whose description matches the files you will touch.
+- Skills add to this file. If they disagree, this file wins; report the conflict.
+- When you are corrected on a convention, propose the correction for the matching skill.
 
 ## Documentation
 
@@ -30,7 +37,7 @@
 
 ### Package / Namespace Documentation
 
-- Go package: use `doc.go`, no `README.md` in Go packages.
+- Code packages, modules, and namespaces: use the documentation mechanism of the language, no `README.md` next to them. The language skill names the mechanism.
 - Other folders contain `README.md` when no suitable documentation exists.
 - If documentation is missing, create it.
 - If design changes, update documentation in the same change.
@@ -59,7 +66,7 @@
 - Validate messages, inputs, and configuration at boundaries.
 - Small changes preferred over large rewrites.
 - Treat application configuration files as an insight into system behavior, not just as a source of values.
-- No defaults in configuration files are allowed.
+- Defaults must be explicit and documented. Require a value where safety, security, or correctness depends on it.
 - All configuration must be explicit and documented in the configuration files.
 - Backward compatibility and versioning are overrated. Favor progress and clean code over maintaining old behavior.
 
@@ -82,44 +89,8 @@
 - Avoid sleeps and timing dependencies.
 - Prefer simple unit tests over heavy integration tests.
 - Test observable behavior, not implementation details.
-- NEVER start and verify on real running systems, not even on local or developer environments unless explicitly asked.
+- NEVER start and verify on real running systems, not even on local or developer environments unless explicitly asked. Automated tests and `mise run setup` are always allowed.
 - Verification on real running systems should be documented in the '.todo' file at the repository root.
-
-## Go Specific
-
-### Tooling
-
-- Use `gopls` for navigation and references.
-- Use `go doc` for library and package exploration.
-- Nothing in `vendor` may be modified or committed.
-- Treat third-party dependencies as read-only.
-
-### Style
-
-- Prefer idiomatic Go.
-- Keep interfaces small.
-- Define interfaces near consumers.
-- Accept concrete types until abstraction is needed.
-- Favor explicit code over generic frameworks.
-- Keep package boundaries clear.
-- Use contexts correctly.
-- Do not store contexts in structs.
-- Pass contexts explicitly.
-- Channels are transport mechanisms, not architecture.
-- Prefer explicit dependencies over service locators.
-- Keep package APIs small and intentional.
-
-### Documentation
-
-- Document exported functions, types, constants, and variables.
-- Document important internal functions when behavior is non-obvious.
-
-### Testing
-
-- Prefer table-driven tests when helpful.
-- Use `require` from `testify` for assertions.
-- Prefer deterministic tests over timing-based tests.
-- Verify observable contracts, not internal implementation choices.
 
 ## Output
 
@@ -127,7 +98,6 @@
 - Explain only when needed.
 - No boilerplate unless requested.
 - No em dashes.
-- Use plain ASCII punctuation.
 - Code must be copy-paste safe.
 - Return minimum output needed for task.
 - If implementation is incomplete, document remaining work in `.todo` at repository root.

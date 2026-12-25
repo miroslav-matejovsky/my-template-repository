@@ -1,0 +1,25 @@
+# Elixir
+/_build/
+/cover/
+/deps/
+/doc/
+/tmp/
+/.fetch
+/*.tar
+erl_crash.dump
+*.ez
+*.plt
+*.plt.hash
+
+# Phoenix assets
+/priv/static/assets/
+/priv/static/cache_manifest.json
+/assets/node_modules/
+npm-debug.log
+
+# SQLite databases
+*.db
+*.db-*
+
+# Release scripts from mix phx.gen.release, although bin/ is ignored elsewhere
+!/rel/overlays/bin/

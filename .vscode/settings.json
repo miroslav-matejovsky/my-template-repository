@@ -30,8 +30,13 @@
   "search.exclude": {
     "**/*.svg": true,
     "vendor/**": true,
-    "docs/godocs/**": true
+    "docs/godocs/**": true,
+    "node_modules/**": true,
+    ".astro/**": true,
+    "_build/**": true,
+    "deps/**": true
   },
+  "scm.defaultViewMode": "tree",
   "chat.agentsControl.enabled": "hidden",
   "chat.agent.enabled": false,
   "github.copilot.nextEditSuggestions.enabled": true,
@@ -78,22 +83,28 @@
     {
       "icon": "docs",
       "extensions": [
-        "dev"
+        "work"
       ],
       "format": "svg"
     },
     {
       "icon": "config",
       "extensions": [
-        "mise-tasks"
+        ".mise"
       ],
       "format": "svg"
     }
   ],
   "cSpell.words": [
     "behaviour",
+    "biome",
     "buildid",
+    "credo",
     "deadcode",
+    "dialyzer",
+    "ecto",
+    "elixir",
+    "erlang",
     "explainability",
     "fe3dback",
     "frontends",
@@ -106,13 +117,18 @@
     "gotestsum",
     "govulncheck",
     "healthz",
+    "heex",
     "HTMX",
+    "liveview",
     "matejovsky",
     "miroslav",
     "mise",
     "overcomplicate",
+    "phoenix",
     "pkgname",
+    "pnpm",
     "pycache",
-    "stretchr"
+    "stretchr",
+    "vitest"
   ]
 }

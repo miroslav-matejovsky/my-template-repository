@@ -1,0 +1,4 @@
+# Astro: bundled JavaScript
+*.bundle.js linguist-generated
+*.chunk.js linguist-generated
+*.min.js linguist-generated

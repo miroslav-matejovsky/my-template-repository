@@ -9,6 +9,9 @@ import sys
 import tomllib
 import unittest
 
+import manifest
+import repository
+
 FRONT_MATTER_LINE = re.compile(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$")
 
 
@@ -102,8 +105,6 @@ def _check_python_files(root: Path, errors: list[str]) -> None:
                 errors.append(f"{rel}: invalid Python syntax: {error}")
 
             if py_file.parent.name == "tasks":
-                if b"\r\n" in raw:
-                    errors.append(f"{rel}: mise task must use LF line endings")
                 first_line = raw.splitlines()[0] if raw else b""
                 if first_line != b"#!/usr/bin/env python":
                     errors.append(f"{rel}: mise task must start with '#!/usr/bin/env python' shebang")
@@ -178,10 +179,10 @@ def _check_stacks_and_symlinks(root: Path, errors: list[str]) -> None:
     stacks_dir = root / "stacks"
     if stacks_dir.is_dir():
         for entry in sorted(stacks_dir.iterdir()):
-            if entry.is_dir() and (entry / "README.md").exists():
+            if entry.name != manifest.COMMON and (entry / "README.md").exists():
                 errors.append(
-                    f"stacks/{entry.name}/README.md: remove stack-root README.md "
-                    f"so copying the stack does not overwrite the repository README.md"
+                    f"stacks/{entry.name}/README.md: remove it, the project README.md comes "
+                    f"from stacks/{manifest.COMMON}"
                 )
 
     claude_skills = root / ".claude" / "skills"
@@ -193,14 +194,26 @@ def _check_stacks_and_symlinks(root: Path, errors: list[str]) -> None:
             errors.append(f".claude/skills: symlink target is '{target}', expected '../.agents/skills'")
 
 
+def _check_line_endings(root: Path, errors: list[str]) -> None:
+    for rel in repository.list_files(root):
+        path = root / rel
+        if path.is_symlink():
+            continue
+        raw = path.read_bytes()
+        if b"\r\n" in raw and b"\0" not in raw:
+            errors.append(f"{rel}: must use LF line endings")
+
+
 def validate_repo(root: Path) -> list[str]:
-    """Run all static validation checks and return a list of error messages."""
+    """Run all static checks on a Git repository and return a list of error messages."""
     errors: list[str] = []
     _check_python_files(root, errors)
     _check_toml_files(root, errors)
     _check_json_files(root, errors)
     _check_skills(root, errors)
     _check_stacks_and_symlinks(root, errors)
+    _check_line_endings(root, errors)
+    errors.extend(manifest.check_manifest(root))
     return errors
 
 

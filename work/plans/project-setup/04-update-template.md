@@ -27,11 +27,11 @@ complexity: "medium"
 3. Replace `.mise/tasks/update-template.py` with the starter below.
 4. Remove the old tests, the two shortcut tasks, and the old options from the documentation.
 5. Extend the `stacks/` search in `test_init.py` to `.py` files.
-6. Document in `.mise/tasks/README.md`: how `.mise/template.toml` works, the rules table, how
-   to pin a tool version in `.mise/config.toml`, and how to restore the lists in
+6. Document in `docs/tooling.md`: how `.mise/template.toml` works, the rules table, how to pin
+   a tool version in `.mise/config.toml`, and how to restore the lists in
    `work/issues/README.md` and `work/backlog/README.md`.
-7. In `.agents/README.md`, replace "Updating Template Skills" with a short note: skills listed
-   under `update` are replaced, project rules go to the `project` skill.
+7. Remove every mention of the template from files that a project uses in daily work, such as
+   `AGENTS.md`, skills, and `.agents/README.md`. Add a test for this rule.
 8. In `.todo`, replace the entry about `update-template` with the checks from step 05.
 
 ## Technical Details
@@ -92,7 +92,7 @@ def main(argv: Sequence[str] | None = None) -> int: ...
 | --- | --- |
 | Under `update`, content or mode differs | `updated` |
 | Under `update`, content and mode equal | none |
-| Under `update`, not in the template folder | `gone` |
+| Under `update`, not listed in the template's section | `gone` |
 | Under `keep` | none |
 | Default `update` file, not listed in the project, file missing | `added` |
 | Default `update` file, not listed in the project, file exists | `kept` |
@@ -107,6 +107,7 @@ Stop before any change with `update-template: <message>` and exit code 1 when:
 - `.mise/template.toml` is invalid;
 - it has a section that the template does not have;
 - `git status --porcelain` prints anything;
+- `.gitignore`, `.gitattributes`, or `README.md` is under `update`, because `init` builds them;
 - a target is a link or lies outside the project. Take `_ensure_within_root` from the old
   script.
 

@@ -7,8 +7,7 @@ All 57 tracked files at commit `9666640`, with the decisions from
 
 | File | Default | Change needed |
 | --- | --- | --- |
-| `AGENTS.md` | update | Say that project rules go to a project skill |
-| `CLAUDE.md`, `.github/copilot-instructions.md` | update | None |
+| `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` | update | None |
 | `.agents/README.md` | update | Remove both skill tables and the links to `stacks/`. Each `SKILL.md` already describes itself. |
 | `.mise/tasks/clean.py`, `gcpr.py`, `release.py`, `work.py` | update | None |
 | `.mise/tasks/README.md` | update | Remove links to `stacks/` and `docs/`. Take over task descriptions from `docs/tooling.md`. |

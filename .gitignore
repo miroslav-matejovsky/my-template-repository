@@ -1,32 +1,6 @@
-# Core / mise / task scripts
 .mise/config.local.toml
 __pycache__/
 *.pyc
-bin/
 .test-results/
 .cache/
-.data/
 .tmp/
-.repos/
-
-# Go
-.gocache/
-
-# Elixir / Phoenix
-_build/
-deps/
-/cover/
-erl_crash.dump
-*.ez
-*.plt
-*.plt.hash
-/priv/static/assets/
-/priv/static/cache_manifest.json
-
-# Node / Astro
-node_modules/
-dist/
-.astro/
-.env
-.env.*
-!.env.example

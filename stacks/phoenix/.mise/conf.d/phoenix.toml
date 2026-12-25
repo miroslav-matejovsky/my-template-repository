@@ -1,5 +1,4 @@
-# Phoenix framework overlay on top of stacks/elixir/.
-# Loads after .mise/conf.d/elixir.toml alphabetically.
+# Phoenix tasks. Loaded after elixir.toml and replaces its setup task.
 
 [tasks.setup]
 description = "Install deps, set up Ecto database, and build assets"

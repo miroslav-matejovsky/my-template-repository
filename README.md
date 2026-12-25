@@ -1,55 +1,48 @@
 # Template Repository
 
-Multi-language starter repository with shared development checks, agent skills, and
-project-local `mise` tooling.
+Tool for setting up new projects for a chosen stack. A new project gets shared working rules,
+agent skills, linters, and [mise](https://mise.jdx.dev/) tasks, and nothing it does not need.
 
-Supported stacks live in [`stacks/`](stacks/README.md):
+| Stack | Provides |
+| --- | --- |
+| `go` | Go toolchain, linters, architecture checks, tests, and skill |
+| `elixir` | Erlang and Elixir, formatting, strict compilation, tests, and skill |
+| `phoenix` | Phoenix tasks and skill, includes `elixir` |
+| `astro` | Node, pnpm, Biome, Astro type checks, Vitest, build, and skill |
 
-- `go`: Go toolchain, linters, architecture checks, tests, and skill.
-- `elixir`: Erlang/Elixir toolchain, formatting, strict compilation, tests, and skill.
-- `phoenix`: Phoenix LiveView/Ecto overlay on top of `elixir`.
-- `astro`: Node, pnpm, Biome, Astro type checks, Vitest, build, and skill.
-
-## Getting Started
+## Create a Project
 
 1. Install [mise](https://mise.jdx.dev/getting-started.html).
-2. Copy the stack you need from `stacks/` into the repository root:
+2. On GitHub, choose "Use this template" and clone the new repository.
+3. Set it up for your stack:
 
    ```sh
-   cp -a stacks/go/. .
-   ```
-
-   For Elixir with Phoenix, copy `elixir` first and `phoenix` second:
-
-   ```sh
-   cp -a stacks/elixir/. .
-   cp -a stacks/phoenix/. .
-   ```
-
-3. Remove template-only files:
-
-   ```sh
-   rm -rf stacks .mise/conf.d/template.toml .mise/template
-   ```
-
-4. Optionally replace `.claude/settings.json` with `.claude/settings.<lang>.json` to
-   enable the language LSP in Claude Code, update `.agents/README.md`, and adjust
-   `.vscode/settings.json` as needed.
-5. Trust the configuration and run checks once your project files exist:
-
-   ```text
    mise trust
-   mise run all
+   mise run init phoenix
    ```
 
-`mise run` installs missing tools automatically. Use `mise tasks ls` to list tasks,
-`mise run work` to inspect the `work/` folder, `mise run update-template` (or `update-work`
-/ `update-skills`) in derived projects to pull the latest `work/` READMEs and existing
-template skills from `main`, and `mise run test` to run tests.
+4. Review the result. `.mise/template.toml` lists every file that came from here.
+5. Adjust `docs/principles/` to the project, create the application, and run `mise run all`.
+6. Commit.
 
-See [stacks guide](stacks/README.md) for Windows PowerShell commands and stack details.
-See [development tooling](docs/tooling.md) for configuration, maintenance, and release
-commands. The [documentation index](docs/README.md) lists technical guides.
+`init` never commits. It refuses to run in this repository and with uncommitted changes.
+
+## Update a Project
+
+```sh
+mise run update-template
+```
+
+Replaces the files listed under `update` in the project's `.mise/template.toml`, such as
+`AGENTS.md`, the `work/` guides, tasks, tool versions, and skills. Files under `keep` are never
+touched. Move a line from one list to the other to change that. Review the result with
+`git diff`.
+
+## Learn More
+
+- [Development tooling](docs/tooling.md): how this repository works.
+- [Stacks](stacks/README.md): what each stack contains.
+- [Tasks](.mise/tasks/README.md): the tasks every project gets.
 
 ## How to use the work folder for agentic development
 

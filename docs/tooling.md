@@ -1,150 +1,110 @@
 # Development tooling
 
-`.mise/config.toml` declares the shared task-script Python runtime and default task.
-Active project or template overlays live in `.mise/conf.d/*.toml`. Executable Python
-file tasks live in `.mise/tasks` and are discovered automatically by mise. Python task
-scripts use only the standard library and work on Windows, Linux, and macOS.
+How this repository sets up projects and how to maintain it. The tasks that every project
+gets are described in [`.mise/tasks/README.md`](../.mise/tasks/README.md).
 
-Language and framework packs live inactive under `stacks/` so maintaining this template
-repository does not install every language's toolchain. Derived projects copy one stack
-(plus an optional framework overlay such as `phoenix` on `elixir`) and delete `stacks/`,
-`.mise/conf.d/template.toml`, and `.mise/template/`.
+## Three kinds of files
 
-## Setup and configuration
+| Kind | Where | In a new project |
+| --- | --- | --- |
+| Shared | Root, listed in `[shared]` of `stacks/template.toml` | Kept |
+| Stack | `stacks/common/` and `stacks/<name>/` | Copied into the root |
+| Tool | Everything else | Removed |
 
-Install [mise](https://mise.jdx.dev/getting-started.html), review `.mise/config.toml`
-and `.mise/conf.d/`, and run `mise trust` followed by `mise run all`. `mise run`
-installs missing tools automatically, so a separate `mise install` step is not required.
-Git must be available for repository maintenance. GitHub CLI (`gh`) must be installed
-and authenticated for releases.
+Shared files are used here and in every project. They must not refer to stack or tool files.
 
-Avoid requiring system packages for project tools. Programs missing from the mise
-registry are often available via `conda:<name>` without sudo. If a Go project needs cgo,
-`zig` in `[tools]` with `CC = "zig cc"` in `[env]` can replace a system C compiler
-(not yet verified in this template).
+Daily work in a project must not involve the template. Only `.mise/template.toml`,
+`.mise/conf.d/00-shared.toml`, and the `update-template` task know about it. `AGENTS.md`,
+skills, guides, and documentation in a project never mention it. The tests check both rules.
 
-When a project needs setup beyond tool installation (such as dependencies, a database,
-or generated code), define a `setup` task so humans and agents can run `mise run setup`.
+## File list
 
-All tasks are local to this repository with no external task repository dependency.
-Python file tasks live in `.mise/tasks` with `#!/usr/bin/env python` shebangs, LF line
-endings, and executable permissions in Git (`git add --chmod=+x -- .mise/tasks/<name>.py`).
-Inline tasks are defined as `[tasks.<name>]` in `.mise/config.toml` or `.mise/conf.d/*.toml`.
+`stacks/template.toml` lists every file a new project gets, by its path in the project:
 
-Tool versions are explicit in `[tools]`. To change a tool version in a derived project,
-edit its entry in `.mise/conf.d/<stack>.toml`; the next `mise run` installs the updated
-version (or run `mise install` explicitly). In the template repository itself, use
-`mise run outdated-stacks` (or `mise run outdated-stacks --bump`) to check or update
-versions across all stacks in `stacks/`.
+- `[shared]`: files in the root of this repository. A root file that is not listed is a tool
+  file.
+- `[common]`: files in `stacks/common/`, for every project.
+- `[<stack>]`: files in `stacks/<stack>/`. Every file in `stacks/` must be listed.
+- `update`: replaced by `update-template`.
+- `keep`: copied once, then owned by the project. `README.md`, `.gitignore`, and
+  `.gitattributes` must be here, because `init` builds them.
+- `requires`: stacks that must come first.
 
-For private environment variables, copy `.mise/config.local.toml.example` to
-`.mise/config.local.toml`, replace the example values, and run `mise trust` if prompted.
-mise applies its `[env]` values to tasks and `mise exec` commands. Local mise
-configuration files are ignored by Git.
+`template-check` fails when the list and the files differ. `init` writes the matching sections
+to `.mise/template.toml` in the project.
 
-## Core tasks
+## Creating a project
 
-Run tasks as `mise run <name>`. `mise run` or `mise tasks ls` lists available tasks.
+`mise run init <stack>` changes a fresh copy of this repository in place:
 
-| Task | Behavior |
+1. Checks everything first. It stops when `origin` is this repository (`TEMPLATE_REPO`), when
+   there are uncommitted changes, when the stack is unknown, and when two stacks provide the
+   same file.
+2. Deletes all tracked files that are not shared. Files ignored by Git stay.
+3. Copies the files from `stacks/common/` and the stack. `.gitignore` and `.gitattributes` are
+   joined from all parts. `{{project}}` in `README.md` becomes the folder name.
+4. Writes `.mise/template.toml`.
+
+It does not commit. Before the first commit, `git restore . && git clean -fd` brings the copy
+back.
+
+## Updating a project
+
+`mise run update-template` in a project clones this repository and runs
+`.mise/template/update.py` from the clone. The project only has a small starter script, so
+the latest update rules always apply. The path of `update.py` and its single argument, the
+project folder, must not change. Every existing project depends on them.
+
+The project's `.mise/template.toml` decides what happens:
+
+| Situation | Result |
 | --- | --- |
-| `default` | Lists available tasks (`mise tasks ls`). |
-| `clean` | Removes `.test-results`, `.cache`, `site`, `bin`, and project `.exe` files. Preserves `.git`, `.venv`, `vendor`, `node_modules`, `_build`, `deps`, `target`, and `.astro` while scanning executables. Does not follow directory links or junctions. |
-| `doctor` | Project-local template placeholder in `.mise/tasks/doctor.py`; prints a notice that no checks are performed yet. Extend with project-specific checks. Not part of `all`. |
-| `gcpr` | Git close pull request. On `mirmat-wip` with a clean tree and no `mirmat-wip` branch on origin: switches to `main`, pulls, deletes and recreates `mirmat-wip` from `main`, and pushes it with upstream tracking. Stops without changes if any precondition fails. Pull requests are managed manually. |
-| `release` | Validates, tags, pushes, and publishes a semantic version GitHub release. |
-| `update-template` | Replaces local `work/` READMEs and locally existing template skills from the template repository's `main` branch. Supports `all` (default), `work`, or `skills`, plus `--dry-run`, `--force`, `--repo`, and `--branch`. |
-| `update-work` | Shortcut for `update-template work`; replaces `work/README.md` and `work/<folder>/README.md`. |
-| `update-skills` | Shortcut for `update-template skills`; replaces locally existing `.agents/skills/<name>/` directories matching template skills without installing new ones. |
-| `work` | Shows an overview of `work/` (`plans`, `studies`, `issues`, `backlog`). Defaults to a summarized view (`-s`/`--summary`); pass `-d`/`--detailed` to list items per category. Categories exceeding `--limit` (default `5`; `0` disables the limit) fall back to a summarized view. |
+| Listed under `update` | Replaced |
+| Listed under `keep` | Not touched |
+| New `update` file here, project has no such file | `added`, and listed under `update` |
+| New `update` file here, project has its own | `kept`, and listed under `keep` |
+| New `keep` file here | Not copied |
+| Listed under `update`, but no longer part of the template | `gone`, reported until its line is removed |
 
-## Template maintenance tasks
+The task requires a clean Git state. Review with `git diff`, undo a file with
+`git restore <path>`.
 
-Defined in `.mise/conf.d/template.toml` and backed by `.mise/template/`. Remove both
-when creating a project from this template.
+Useful in a project:
+
+- Stop updates of a file: move its line to `keep`.
+- Pin a tool version or change a task: define it in `.mise/config.toml`.
+- Project rules for agents: write a skill, for example `.agents/skills/project/SKILL.md`.
+  Rules written into `AGENTS.md` are lost with the next update, unless it is under `keep`.
+- `work/issues/README.md` and `work/backlog/README.md` contain lists of the project. Restore
+  them after an update, or move them to `keep`.
+- Add `phoenix` to an `elixir` project: add `[phoenix]` with empty `update` and `keep` lists.
+  Its part of `.gitignore` must be added by hand.
+- Use another source: set `TEMPLATE_REPO` or `TEMPLATE_BRANCH` in `.mise/config.local.toml`.
+
+## Tasks of this repository
+
+Defined in `.mise/config.toml`, with scripts in `.mise/template/`.
 
 | Task | Behavior |
 | --- | --- |
 | `all` | Runs `clean` and `template-check`. |
-| `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs/LF/executable bits, `.claude/skills` symlink, and unit tests in `.mise/template/`. |
-| `outdated-stacks` | Runs `mise outdated` in isolation for every stack under `stacks/` that declares `[tools]`. Pass `--bump` to bump versions. |
+| `init` | Turns a fresh copy of this repository into a project. |
+| `template-check` | Validates Python syntax, TOML/JSON/JSONC configs, skill frontmatter, task shebangs and executable bits, LF line endings, the file list, and the `.claude/skills` symlink. Runs the unit tests, which build a project for every stack. |
+| `outdated-stacks` | Runs `mise outdated` in isolation for every stack that declares `[tools]`. Pass `--bump` to raise versions. |
 
-## Stacks
+Run `mise outdated --bump` for the tools of this repository itself.
 
-See [`stacks/README.md`](../stacks/README.md) for activation and cleanup steps. Each
-language stack defines `all`, `fmt`, `lint`, `test`, and `deps` (plus stack-specific
-tasks), and writes timestamped UTF-8 test logs to `.test-results/unit-<timestamp>.log`:
+## mise configuration
 
-- **`go`** (`stacks/go/`): `tidy`, `fmt`, `vet`, `deadcode`, `arch-lint`, `lint`, `test` (`gotestsum`), `run`, `vendor`, `deps`, `all`. Includes `.golangci.yml` and `.go-arch-lint.yml`.
-- **`elixir`** (`stacks/elixir/`): `setup` (`mix deps.get`), `fmt` (`mix format`), `compile` (`mix compile --warnings-as-errors`), `lint` (`mix credo --strict`), `test` (`mix test`), `deps` (`mix hex.outdated`), `all`.
-- **`phoenix`** (`stacks/phoenix/`): Framework overlay for `elixir`; sets `setup` to `mix setup` and adds `run` (`mix phx.server`) and `db-reset` (`mix ecto.reset`).
-- **`astro`** (`stacks/astro/`): `setup` (`pnpm install`), `fmt` (`biome format`), `lint` (`biome check`), `check` (`astro check`), `test` (`vitest run`), `build` (`astro build`), `run` (`astro dev`), `deps` (`pnpm outdated`), `all`. Includes `biome.json`.
+- `.mise/config.toml` belongs to one repository. Here it holds the tasks above. In a project
+  it holds the project's own settings.
+- `.mise/conf.d/00-shared.toml` is shared: Python version, template address, default task.
+- `.mise/conf.d/<stack>.toml` exists only in projects.
 
-## Editor and agent configuration
+mise reads `conf.d/` by name, and later files win. The prefix `00-` therefore lets stacks
+override shared settings. `.mise/config.toml` wins over all of `conf.d/`.
 
-- `.gitattributes` and `.gitignore` remain multi-language with labeled sections.
-- `.vscode/settings.json` stays a single shared file at root; adjust per project as needed.
-- `.claude/settings.json` stays generic (`ENABLE_LSP_TOOL=1`). Each language stack
-  provides `.claude/settings.<language>.json` with its LSP plugin configuration; copy it
-  over `.claude/settings.json` when activating that language.
+## Line endings
 
-## Template updates
-
-Derived projects can pull the latest `work/` conventions and template skills from the
-template repository's `main` branch without versioning:
-
-```text
-mise run update-template
-mise run update-work --dry-run
-mise run update-skills
-```
-
-- `TEMPLATE_REPO` and `TEMPLATE_BRANCH` defaults are configured under `[env]` in
-  `.mise/config.toml`. Override them per machine in `.mise/config.local.toml` (for
-  example to switch HTTPS/SSH or point to a fork) or per run with `--repo` and `--branch`.
-- `update-work` replaces `work/README.md` and `work/<folder>/README.md` for every
-  subfolder under `work/`. Project plans, studies, issues, and backlog items are
-  untouched. Dynamic tables in `work/backlog/README.md` and `work/issues/README.md` are
-  overwritten directly; restore project-specific entries via `git diff`. Enduring project
-  principles live in `docs/principles/` and stay out of sync.
-- `update-skills` replaces only locally existing `.agents/skills/<name>/` directories
-  that match a skill in the template repository (root `.agents/skills/` or
-  `stacks/*/.agents/skills/`). It never auto-installs new skills and leaves
-  project-specific skills untouched.
-- Tasks refuse to run inside the template repository itself and require clean Git state
-  in target paths unless `--force` is passed.
-
-## Releases
-
-```text
-mise run release 0.1.0
-mise run release 0.2.0-rc.1
-```
-
-The script accepts semantic versions with an optional leading `v`. It requires `main`,
-a clean working tree, authenticated GitHub CLI, and a local HEAD matching `origin/main`
-after fetching. The version tag must be absent locally and on origin.
-
-After validation, the script creates an annotated tag, pushes it to origin, and creates
-a GitHub release with generated notes. Prerelease versions are marked as prereleases. If
-publishing fails after the push, the error identifies the pushed tag and the GitHub
-command to retry after checking for an existing release.
-
-## Agent skills
-
-Active project skills live in `.agents/skills/` (see [`.agents/README.md`](../.agents/README.md)).
-Template stack skills live in `stacks/<name>/.agents/skills/<name>/SKILL.md` until copied
-into a derived project. Claude Code reads `.claude/skills/`, which is committed as a
-relative symlink to `../.agents/skills`.
-
-On native Windows (outside WSL), enable Windows Developer Mode and set
-`git config --global core.symlinks true` before cloning or checking out so Git
-materializes the symlink instead of a plain text file.
-
-## Troubleshooting
-
-If mise reports untrusted configuration, review the file it names and run `mise trust`.
-`mise run` installs missing tools automatically; run `mise install` if you want to
-pre-install them explicitly. Use `mise exec -- <command>` to run a tool with the
-project's versions without activating mise in your shell. For failed tests, inspect the
-log path printed by `mise run test`.
+`.gitattributes` sets `* text=auto eol=lf` here and in every project. Without it, Git may
+write CRLF into a clone, and template updates would report changes that are not real.

@@ -1,0 +1,16 @@
+# LF in the repository and in every checkout, regardless of core.autocrlf.
+* text=auto eol=lf
+
+# Keep Markdown out of the GitHub language statistics.
+*.md linguist-documentation
+
+# Never convert or diff.
+*.exe binary
+*.gif binary
+*.gz binary
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.svg binary
+*.tar binary
+*.zip binary

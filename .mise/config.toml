@@ -1,31 +1,22 @@
-# use 'mise outdated --bump' to see and bump outdated core tools
-# use 'mise run outdated-stacks --bump' in the template repo to check stack tools
-# use 'mise tasks ls' to see available tasks
-# use 'mise use -g claude-code@latest' to set the global version of claude-code
-#
-# Language and framework configurations live in .mise/conf.d/*.toml.
-# See stacks/README.md to activate a stack in a new project.
+# Tasks of the template repository itself. `mise run init` removes them from new projects.
 
-# Core runtime for project-local Python task scripts in .mise/tasks/.
-[tools]
-python = "3.15.3"
-
-[env]
-# Upstream template repository and branch used by update-* tasks.
-# Override locally in .mise/config.local.toml (for example to use SSH or a fork).
-TEMPLATE_REPO = "https://github.com/miroslav-matejovsky/template-repository.git"
-TEMPLATE_BRANCH = "main"
-
-[tasks.default]
-description = "Show available tasks"
-run = "mise tasks ls"
-
-[tasks.update-work]
-description = "Replace work/ READMEs from template main"
+[tasks.init]
+description = "Turn a fresh copy of this repository into a project: mise run init <stack>"
 raw = true
-run = "python .mise/tasks/update-template.py work"
+run = "python -B .mise/template/init.py"
 
-[tasks.update-skills]
-description = "Replace local template skills in .agents/skills/ from template main"
+[tasks.template-check]
+description = "Validate template configs, tasks, skills, and unit tests"
+run = "python .mise/template/check.py"
+
+[tasks.outdated-stacks]
+description = "Check or bump outdated tools across stacks/ (pass --bump to update)"
 raw = true
-run = "python .mise/tasks/update-template.py skills"
+run = "python .mise/template/outdated_stacks.py"
+
+[tasks.all]
+description = "Run all template checks before considering work complete"
+run = [
+  { task = "clean" },
+  { task = "template-check" },
+]

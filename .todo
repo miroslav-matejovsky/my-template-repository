@@ -6,5 +6,5 @@ Keep this file short; active implementation plans live in `work/plans/`,
 the structured backlog of lower-priority follow-ups lives in `work/backlog/` (start at `work/backlog/README.md`),
 and architecture and other technical documentation live in `docs/`.
 
-- Verify live `mise install` and `mise run all` on copied `elixir` + `phoenix` and `astro` stacks against real starter projects.
-- Verify live `mise run update-template` (`update-work`, `update-skills`, `--dry-run`) in a real derived project on Linux and Windows after merging to `main`.
+- Merge to `main` and enable "Template repository" in the GitHub settings. Until then new projects and updates get the old template.
+- Verify `mise run init` and `mise run update-template` live on Linux and Windows, and `mise run all` in real `phoenix` and `astro` projects. Steps: `work/plans/project-setup/05-live-check.md`.

@@ -1,71 +1,43 @@
 # Stacks
 
-Self-contained language and framework packs for new projects created from this template.
-Stacks stay inactive inside `stacks/` so maintaining the template repository does not
-install every language's toolchain.
+Files for new projects, one folder per stack. They are inactive here, so that maintaining this
+repository does not install every language's toolchain. `mise run init <stack>` copies them into
+the root of a new project.
 
-Derived projects currently target one primary language stack at a time.
+A project uses one language stack. `phoenix` builds on `elixir` and includes it.
 
 ## Available Stacks
 
-| Stack | Type | Provides |
+Every stack provides its tools and tasks in `.mise/conf.d/<stack>.toml` and a skill in
+`.agents/skills/<stack>/`. Language stacks define at least `fmt`, `lint`, `test`, `deps`, and
+`all`. Their `test` task writes a log to `.test-results/`.
+
+| Stack | Further tasks | Further files |
 | --- | --- | --- |
-| `go` | Language | `.mise/conf.d/go.toml`, `.mise/tasks/{deadcode,test}.py`, `.golangci.yml`, `.go-arch-lint.yml`, `.agents/skills/go/SKILL.md`, `.claude/settings.go.json` |
-| `elixir` | Language | `.mise/conf.d/elixir.toml`, `.mise/tasks/test.py`, `.agents/skills/elixir/SKILL.md`, `.claude/settings.elixir.json` |
-| `phoenix` | Framework overlay | `.mise/conf.d/phoenix.toml`, `.agents/skills/phoenix/SKILL.md` (copy on top of `elixir`) |
-| `astro` | Framework / TS | `.mise/conf.d/astro.toml`, `.mise/tasks/test.py`, `biome.json`, `.agents/skills/astro/SKILL.md`, `.claude/settings.astro.json` |
+| `go` | `tidy`, `vet`, `deadcode`, `arch-lint`, `run`, `vendor` | `.golangci.yml`, `.go-arch-lint.yml`, Claude Code settings |
+| `elixir` | `setup`, `compile` | Claude Code settings |
+| `phoenix` | `setup` (replaces the one from `elixir`), `run`, `db-reset` | |
+| `astro` | `setup`, `check`, `build`, `run` | `biome.json`, Claude Code settings |
 
-## Setting Up a New Project
+[`template.toml`](template.toml) lists all files and says which of them later updates replace.
 
-1. Copy the stack you need into the repository root.
+## Common Files
 
-   Linux / macOS:
+`common/` is part of every project: starters for `README.md`, `.todo`, and `docs/README.md`, an
+empty `.mise/config.toml`, the `doctor` task, and the general part of `.gitignore` and
+`.gitattributes`. `init` appends the stack's part to these two files.
 
-   ```sh
-   cp -a stacks/go/. .
-   ```
+## Adding or Changing a Stack
 
-   For Elixir + Phoenix, copy `elixir` first and `phoenix` second:
+1. Put the files into `stacks/<name>/` at the path they have in a project. `.gitignore` and
+   `.gitattributes` contain only what the stack adds to `common/`.
+2. List each file in `template.toml` under `update` or `keep`. If the stack builds on another
+   one, name it under `requires`.
+3. Run `mise run all`. The tests build a project for every stack and check the result.
 
-   ```sh
-   cp -a stacks/elixir/. .
-   cp -a stacks/phoenix/. .
-   ```
+## Tool Versions
 
-   PowerShell (Windows):
-
-   ```powershell
-   Copy-Item -Recurse -Force stacks/go/* .
-   ```
-
-2. Remove template-only files:
-
-   ```sh
-   rm -rf stacks .mise/conf.d/template.toml .mise/template
-   ```
-
-   PowerShell:
-
-   ```powershell
-   Remove-Item -Recurse -Force stacks, .mise/conf.d/template.toml, .mise/template
-   ```
-
-3. Enable the language LSP for Claude Code (optional): copy `.claude/settings.<lang>.json`
-   over `.claude/settings.json`, then remove `.claude/settings.<lang>.json`.
-
-4. Update `.agents/README.md` with your active skill(s) and adjust `.vscode/settings.json`
-   if needed.
-
-5. Trust mise configuration and run checks once your project manifest exists:
-
-   ```sh
-   mise trust
-   mise run all
-   ```
-
-## Maintaining Stack Tool Versions (Template Repo Only)
-
-From the template repository root, check or bump pinned tool versions across all stacks:
+Check or raise the pinned versions of all stacks:
 
 ```sh
 mise run outdated-stacks

@@ -18,6 +18,8 @@ Added by you:
 
 - The command is `update-template`, because `update` is too generic.
 - A TOML file in the project tracks what is updated and what is not, for each stack.
+- Daily work in a project must not involve the template. `AGENTS.md`, skills, and guides never
+  mention it.
 
 ## Choices Made From These Answers
 

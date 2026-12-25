@@ -1,0 +1,10 @@
+# Tools, variables, and tasks of this project.
+# Entries here win over .mise/conf.d/.
+#
+# Pin another tool version:
+#   [tools]
+#   python = "3.15.3"
+#
+# Replace a task of the stack:
+#   [tasks.all]
+#   run = [{ task = "clean" }, { task = "test" }]

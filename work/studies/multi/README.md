@@ -228,7 +228,7 @@ for every stack. It holds the defaults for new projects. `init` copies the match
 | New `update` file in the template, project has no such file | Adds the file and lists it under `update` |
 | New `update` file in the template, project already has its own | Leaves it, lists it under `keep`, reports it |
 | New `keep` file in the template | Nothing. These files are only for new projects. |
-| Listed under `update`, but gone from the template | Leaves it and reports it until you remove the line |
+| Listed under `update`, but no longer part of the template | Leaves it and reports it until you remove the line |
 
 The task rewrites `.mise/template.toml` only when it adds a line. Comments you add there are
 then lost.
@@ -300,9 +300,9 @@ Overwriting it is safe if project rules live elsewhere. The existing projects sh
 - The two others wrote their own rules directly into `AGENTS.md`. Those are the files an
   overwrite would damage.
 
-Rule: project rules go to `.agents/skills/project/SKILL.md`. `AGENTS.md` already says that
-project conventions live in skills. A sentence is added so that agents do not edit
-`AGENTS.md` for project rules.
+Project rules belong into a skill, for example `.agents/skills/project/SKILL.md`. `AGENTS.md`
+already says that project conventions live in skills. It needs no change and must not mention
+the template: daily work in a project does not involve the template at all.
 
 ## 10. Checks
 

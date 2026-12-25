@@ -19,7 +19,7 @@ complexity: "medium"
 - Changed: `.mise/conf.d/template.toml` (task `init`)
 - Changed: `.agents/README.md`, `.mise/tasks/README.md`, `.mise/config.toml`,
   `stacks/phoenix/.mise/conf.d/phoenix.toml` (remove references to tool files)
-- Changed: `AGENTS.md`, `README.md`, `stacks/README.md`, `docs/tooling.md`,
+- Changed: `README.md`, `stacks/README.md`, `docs/tooling.md`,
   `.mise/template/README.md`
 
 ## Implementation Tasks
@@ -38,9 +38,7 @@ complexity: "medium"
    - `.mise/config.toml`: remove the comments about `outdated-stacks` and `stacks/README.md`.
    - `phoenix.toml`: change the first comment to "Phoenix tasks. Loaded after elixir.toml and
      replaces its setup task."
-6. Add to "Skills" in `AGENTS.md`: "This file is shared by all projects created from the
-   template. Put project rules in `.agents/skills/project/SKILL.md`, not here."
-7. Replace the manual copy steps in `README.md` and `stacks/README.md` with `init`.
+6. Replace the manual copy steps in `README.md` and `stacks/README.md` with `init`.
 
 ## Technical Details
 

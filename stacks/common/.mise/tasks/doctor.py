@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-#MISE description="Template doctor task (no checks performed yet)"
+#MISE description="Check the environment (no checks yet)"
 """Placeholder doctor task; extend with project-specific checks."""
 
 
 def diagnose() -> int:
-    """Print template notice and exit successfully."""
-    print("doctor: template task; no checks performed yet")
+    """Print a notice and exit successfully."""
+    print("doctor: no checks yet")
     return 0
 
 

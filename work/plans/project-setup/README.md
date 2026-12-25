@@ -73,7 +73,7 @@ and 03 leave projects incomplete until step 04 is done.
 - `.mise/conf.d/00-shared.toml`
 - New `.mise/tasks/update-template.py`
 - Updated `README.md`, `docs/`, `stacks/README.md`, `.agents/README.md`,
-  `.mise/tasks/README.md`, `.mise/template/README.md`, `AGENTS.md`, `.todo`
+  `.mise/tasks/README.md`, `.mise/template/README.md`, `.todo`
 
 ## Success Criteria
 

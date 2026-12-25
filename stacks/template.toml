@@ -1,0 +1,99 @@
+# What a new project gets, and what `mise run update-template` replaces later.
+# update: replaced by update-template.
+# keep:   copied once by init, then owned by the project.
+# These are the defaults. Each project has its own copy in .mise/template.toml.
+
+# Files in the root of this repository that are also part of every project.
+# Root files that are not listed here are removed by init.
+[shared]
+update = [
+  ".agents/README.md",
+  ".github/copilot-instructions.md",
+  ".mise/conf.d/00-shared.toml",
+  ".mise/tasks/README.md",
+  ".mise/tasks/clean.py",
+  ".mise/tasks/gcpr.py",
+  ".mise/tasks/release.py",
+  ".mise/tasks/update-template.py",
+  ".mise/tasks/work.py",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "work/README.md",
+  "work/backlog/README.md",
+  "work/issues/README.md",
+  "work/plans/README.md",
+  "work/studies/README.md",
+]
+keep = [
+  ".claude/skills",
+  ".vscode/settings.json",
+  "LICENSE",
+  "docs/principles/README.md",
+  "docs/principles/configuration.md",
+  "docs/principles/evidence.md",
+  "docs/principles/experimentation.md",
+]
+
+# Files from stacks/common that every project gets.
+[common]
+update = []
+keep = [
+  ".gitattributes",
+  ".gitignore",
+  ".mise/config.local.toml.example",
+  ".mise/config.toml",
+  ".mise/tasks/doctor.py",
+  ".todo",
+  "README.md",
+  "docs/README.md",
+]
+
+[go]
+update = [
+  ".agents/skills/go/SKILL.md",
+  ".golangci.yml",
+  ".mise/conf.d/go.toml",
+  ".mise/tasks/deadcode.py",
+  ".mise/tasks/test.py",
+]
+keep = [
+  ".claude/settings.json",
+  ".gitattributes",
+  ".gitignore",
+  ".go-arch-lint.yml",
+]
+
+[elixir]
+update = [
+  ".agents/skills/elixir/SKILL.md",
+  ".mise/conf.d/elixir.toml",
+  ".mise/tasks/test.py",
+]
+keep = [
+  ".claude/settings.json",
+  ".gitattributes",
+  ".gitignore",
+]
+
+[phoenix]
+requires = ["elixir"]
+update = [
+  ".agents/skills/phoenix/SKILL.md",
+  ".mise/conf.d/phoenix.toml",
+]
+keep = [
+  ".gitignore",
+]
+
+[astro]
+update = [
+  ".agents/skills/astro/SKILL.md",
+  ".mise/conf.d/astro.toml",
+  ".mise/tasks/test.py",
+  "biome.json",
+]
+keep = [
+  ".claude/settings.json",
+  ".gitattributes",
+  ".gitignore",
+]
